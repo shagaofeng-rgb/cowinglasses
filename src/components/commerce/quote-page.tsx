@@ -12,14 +12,28 @@ import type { Product } from "@/types/product";
 import styles from "@/components/layout/storefront-design.module.css";
 
 export function QuotePage({ locale, products }: { locale: Locale; products: Product[] }) {
-  const copy = salesCopy[locale];
-  const t = messages[locale];
   const params = useSearchParams();
   const catalogue = products.filter((product) => !product.demo);
-  const initial = catalogue.find((product) => product.slug === params.get("product"));
-  const [model, setModel] = useState(initial?.slug ?? "");
+  const linkedProduct = catalogue.find((product) => product.slug === params.get("product"));
+  const linkedColor = linkedProduct?.colors.find((color) => color.id === params.get("color"));
+  const initialModel = linkedProduct?.slug ?? "";
+  const initialSkuId = linkedColor?.skuId ?? "";
+
+  // A link to a different product or color starts a new inquiry even on the same route.
+  return <QuoteForm key={`${initialModel}:${initialSkuId}`} locale={locale} catalogue={catalogue} initialModel={initialModel} initialSkuId={initialSkuId} />;
+}
+
+function QuoteForm({ locale, catalogue, initialModel, initialSkuId }: {
+  locale: Locale;
+  catalogue: Product[];
+  initialModel: string;
+  initialSkuId: string;
+}) {
+  const copy = salesCopy[locale];
+  const t = messages[locale];
+  const [model, setModel] = useState(initialModel);
+  const [skuId, setSkuId] = useState(initialSkuId);
   const product = catalogue.find((item) => item.slug === model);
-  const [color, setColor] = useState(initial?.colors.find((sku) => sku.id === params.get("color"))?.skuId ?? "");
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -65,10 +79,10 @@ export function QuotePage({ locale, products }: { locale: Locale; products: Prod
         <Link href={`/${locale}/shop`} className="button-primary">{t.common.continueShopping}</Link>
       </div> : <form onSubmit={submit} onInput={() => { if (!inFlight.current) requestKey.current = null; }}
         className="mx-auto grid max-w-3xl gap-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-2 sm:p-8">
-        <label>{copy.model}<select name="model" value={model} onChange={(event) => { setModel(event.target.value); setColor(""); }}>
+        <label>{copy.model}<select name="model" value={model} onChange={(event) => { setModel(event.target.value); setSkuId(""); }}>
           <option value="">{copy.anyModel}</option>{catalogue.map((item) => <option key={item.id} value={item.slug}>{localize(item.name, locale)}</option>)}
         </select></label>
-        <label>{t.common.chooseColor}<select name="skuId" value={color} onChange={(event) => setColor(event.target.value)}>
+        <label>{t.common.chooseColor}<select name="skuId" value={skuId} onChange={(event) => setSkuId(event.target.value)}>
           <option value="">{copy.anyColor}</option>{product?.colors.filter((sku) => sku.skuId).map((sku) => <option key={sku.skuId} value={sku.skuId}>{localize(sku.name, locale)}</option>)}
         </select></label>
         <label>{t.common.quantity}<input name="quantity" type="number" min={1} max={100000} defaultValue={1} required /></label>

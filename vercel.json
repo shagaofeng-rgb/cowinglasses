@@ -1,18 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": {
-    "deploymentEnabled": {
-      "codex/g200-rfq-qa": false
-    }
-  },
   "crons": [
-    {
-      "path": "/api/cron/google-search-console",
-      "schedule": "0 1 * * 1"
-    },
-    {
-      "path": "/api/cron/traffic-rollups",
-      "schedule": "20 2 * * *"
-    }
+    { "path": "/api/cron/google-search-console", "schedule": "0 1 * * 1" },
+    { "path": "/api/cron/traffic-rollups", "schedule": "20 2 * * *" }
   ]
 }
