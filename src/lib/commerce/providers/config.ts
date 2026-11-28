@@ -2,6 +2,20 @@ import "server-only";
 
 type IntegrationStatus = { provider: string; configured: boolean; missing: string[]; webhookPath: string };
 
+const smtpRequired = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"] as const;
+export const quoteEmailJobType = "quote_email";
+
+export function getSmtpConfiguration() {
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  const port = Number(process.env.SMTP_PORT?.trim() || "465");
+  const secure = process.env.SMTP_SECURE?.trim().toLowerCase() ?? (port === 465 ? "true" : "false");
+  if (!host || !user || !pass?.trim() || !Number.isInteger(port) || port < 1 || port > 65_535) return null;
+  if (secure !== "true" && secure !== "false") return null;
+  return { host, port, secure: secure === "true", user, pass, from: process.env.SMTP_FROM?.trim() || user };
+}
+
 function status(provider: string, required: string[], webhookPath: string): IntegrationStatus {
   return { provider, configured: required.every((key) => Boolean(process.env[key])), missing: required.filter((key) => !process.env[key]), webhookPath };
 }
@@ -23,7 +37,10 @@ export function getLogisticsIntegrationStatus(): IntegrationStatus {
 export function getNotificationIntegrationStatus(): IntegrationStatus {
   const emailProvider = process.env.EMAIL_PROVIDER?.trim().toLowerCase() || "unconfigured";
   const smsProvider = process.env.SMS_PROVIDER?.trim().toLowerCase() || "unconfigured";
-  return { provider: `${emailProvider} / ${smsProvider}`, configured: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS), missing: ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"].filter((key) => !process.env[key]), webhookPath: "不适用" };
+  const configured = getSmtpConfiguration() !== null;
+  const missing: string[] = smtpRequired.filter((key) => !process.env[key]?.trim());
+  if (!configured && !missing.length) missing.push("SMTP_PORT / SMTP_SECURE");
+  return { provider: `${emailProvider} / ${smsProvider}`, configured, missing, webhookPath: "不适用" };
 }
 
 export function webhookSecretFor(provider: string) {

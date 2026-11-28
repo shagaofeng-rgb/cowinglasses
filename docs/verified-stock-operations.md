@@ -13,6 +13,10 @@
 
 买家从商品颜色、导航或购物车提交询价。后台 **采购询价** 支持按状态和编号筛选、分配负责人、记录美元报价和内部跟进。询价编号是保存回执。业务人员使用买家提供的邮箱跟进。
 
+采购询价通知通过腾讯企业邮发往 `info@cowinglasses.com`。在 Vercel 的 Production 中设置 `SMTP_HOST=smtp.exmail.qq.com`、`SMTP_PORT=465`、`SMTP_SECURE=true` 和 `SMTP_USER=info@cowinglasses.com`。将客户端专用密码作为 Sensitive 的 `SMTP_PASS` 保存，然后重新部署。
+
+每个新询价只创建一个邮件任务。后台 **数据同步** 可按询价编号核对任务列表中的回执。发信异常时先在企业邮箱搜索 `[CoWin RFQ]` 和对应编号，再决定是否由业务手工补发。验收收件时以企业邮箱内的实际邮件为准。
+
 ## Google Search Console
 
 在 Vercel 的 Production 环境将 `GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON` 设为 Sensitive，使用有权向 CoWin 域名属性提交 Sitemap 的服务账号。保存变量后创建新的生产部署。每周一北京时间 09:00 的任务调用 Search Console Sitemaps API。

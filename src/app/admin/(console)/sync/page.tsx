@@ -6,6 +6,7 @@ import { getDatabase } from "@/db/client";
 import { contentArticles, inventoryLevels, orders, payments, products, quoteRequests, syncJobs, trafficDailyRollups } from "@/db/schema";
 import { getAdminPermissionCodes, requirePermission } from "@/lib/admin/auth";
 import { getAdminPageHref, getAdminPagination } from "@/lib/admin/pagination";
+import { quoteEmailJobType } from "@/lib/commerce/providers/config";
 import { googleSitemapJobType } from "@/lib/seo/google-sitemap-job";
 import { SubmitSitemapForm } from "./submit-sitemap-form";
 
@@ -74,8 +75,15 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
         <table className="w-full min-w-[640px] text-left text-sm [&_td]:p-4 [&_th]:p-4">
           <thead className="bg-[#f5f7f4]"><tr>{["类型 / 触发方式", "状态", "结束时间", "回执 / 异常"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{jobs.length ? jobs.map((job) => <tr key={job.id} className="border-t border-black/10">
-            <td>{job.type === googleSitemapJobType ? "Google 站点地图" : job.type}<p className="text-xs text-black/65">{job.requestPayload?.trigger === "cron" ? "每周计划" : job.requestPayload?.trigger === "admin" ? "后台操作" : "—"}</p></td>
-            <td className="font-semibold">{statusLabel[job.status]}</td><td>{when(job.finishedAt ?? job.createdAt)}</td>
+            <td>
+              {job.type === googleSitemapJobType ? "Google 站点地图" : job.type === quoteEmailJobType ? "采购询价邮件" : job.type}
+              <p className="text-xs text-black/65">
+                {job.type === quoteEmailJobType && typeof job.requestPayload?.reference === "string"
+                  ? job.requestPayload.reference
+                  : job.requestPayload?.trigger === "cron" ? "每周计划" : job.requestPayload?.trigger === "admin" ? "后台操作" : "—"}
+              </p>
+            </td>
+            <td className="font-semibold">{job.result?.smtpAccepted === true ? "SMTP 已接收" : statusLabel[job.status]}</td><td>{when(job.finishedAt ?? job.createdAt)}</td>
             <td>{job.errorMessage || (typeof job.result?.httpStatus === "number" ? `HTTP ${job.result.httpStatus}` : "—")}</td>
           </tr>) : <tr><td colSpan={4} className="text-center text-black/60">任务执行后将显示结果。</td></tr>}</tbody>
         </table>
