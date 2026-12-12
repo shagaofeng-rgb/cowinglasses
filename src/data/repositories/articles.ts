@@ -1,4 +1,5 @@
 import "server-only";
+import { industryEditions } from "./industryEditions";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
@@ -99,7 +100,10 @@ function toSummary(entry: SummaryRow, locale: Locale, localized?: SummaryTransla
 
 function summariesFromIndex(index: EditorialIndex, type: PublicArticleType, locale: Locale): PublicArticleSummary[] {
   const localized = new Map(index.translations.filter((row) => row.locale === locale).map((row) => [row.articleId, row]));
-  return index.entries.filter((entry) => entry.type === type).map((entry) => toSummary(entry, locale, localized.get(entry.id)));
+  const items = index.entries.filter((entry) => entry.type === type).map((entry) => toSummary(entry, locale, localized.get(entry.id)));
+  if (type !== "news") return items;
+  const slugs = new Set(items.map(item => item.slug));
+  return items.concat(industryEditions.filter(a => !slugs.has(a.slug))).sort((a,b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0));
 }
 
 /** Shared public index: listing and sitemap reads never fetch article bodies. */
@@ -112,7 +116,7 @@ export const getPublishedArticles = cache(async (type: PublicArticleType, locale
 export const getPublishedArticle = cache(async (type: PublicArticleType, slug: string, locale: Locale = "en"): Promise<PublicArticle | null> => {
   const index = await getIndex();
   const indexed = index?.entries.find((entry) => entry.type === type && entry.slug === slug);
-  if (!indexed) return null;
+  if (!indexed) return industryEditions.find(a => a.type === type && a.slug === slug) ?? null;
 
   const detail = await cachedDetail([indexed.id, new Date(indexed.updatedAt).toISOString()]);
   if (!detail || detail.entry.slug !== slug || detail.entry.type !== type) return null;
