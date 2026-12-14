@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "smart-glasses-prescription-insert-questions",
+    "title": "Can a prescription insert fit these smart glasses?",
+    "excerpt": "A prescription insert is frame-specific. Ask for the exact frame code, the available lens option and an itemised quote before ordering smart glasses.",
+    "seoTitle": "Can a prescription insert fit these smart glasses?",
+    "seoDescription": "A prescription insert is frame-specific. Ask for the exact frame code, the available lens option and an itemised quote before ordering smart glasses.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-14T15:46:51+08:00"),
+    "updatedAt": new Date("2026-12-14T15:46:51+08:00"),
+    "id": "46397cfc-de84-532c-b4d0-e6d18eecaa5b",
+    "type": "news",
+    "imageUrl": "/images/editorial/smart-glasses-prescription-insert-questions.webp",
+    "imageAlt": "Black smart glasses and two loose lens samples on a cloth near a bicycle handlebar",
+    "contentLocale": "en",
+    "body": "In its review of Rudy Project Astral Arc sports sunglasses, road.cc mentions a compatible prescription insert. The detail is easy to overlook, yet it illustrates how much information a shopper needs when comparing eyewear across brands.\n\n## What is the shop actually offering?\n\n“Prescription available” can describe an insert that sits behind the outer lens, a replacement lens made for a particular frame or a separate service offered by an optical shop. Each arrangement changes what arrives in the box and who completes the order.\n\nAsk the retailer to identify the frame on the quotation and to name the part that would carry the prescription. A photograph of an insert from a different model leaves the most important question unanswered — what connects it to this frame?\n\n## A question to send before checkout\n\nFor CoWin G300 Smart Glasses, the product page asks buyers to confirm the configuration with sales before payment. We would ask whether the exact G300 version quoted has a documented prescription option for the buyer’s market. The insert described in the cycling review belongs to a different product.\n\nIf an option is confirmed, request its part reference, the fitting provider and the separate cost. If the seller can confirm only the base frame, treat the lens option as unconfirmed and have an optician review suitability before ordering.",
+    "seoKeywords": "smart glasses lens options, G300 frame configuration",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Confirm any insert or lens option against the exact frame code.",
+      "Ask who supplies and fits any additional lenses."
+    ],
+    "sources": [
+      {
+        "id": "1869033f-fe1d-59aa-95ff-27b8655b399a",
+        "articleId": "46397cfc-de84-532c-b4d0-e6d18eecaa5b",
+        "name": "road.cc",
+        "domain": "road.cc",
+        "url": "https://road.cc/review_v2/rudy-project-astral-arc-glasses-review-great-looks-great-lenses-and-well-suited-to-uk-riding",
+        "title": "Rudy Project Astral Arc Glasses review - suitable for cyclists? · 11 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-11T12:00:00Z"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-14T15:46:51+08:00")
+      }
+    ]
+  },
+  {
     "slug": "open-ear-glasses-fit-comparison",
     "title": "Open-ear sports audio starts with a fit test at the temples",
     "excerpt": "An open-ear audio comparison should record how the product sits on the wearer. A headset behind the ear and speakers in a glasses frame occupy different space.",
