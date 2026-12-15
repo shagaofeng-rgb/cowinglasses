@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "smart-glasses-app-voice-reply",
+    "title": "Can your smart glasses reply to a message by voice?",
+    "excerpt": "Hearing an alert, listening to a message and sending a reply are three different tasks. Ask for a demonstration of the one you need in your own app.",
+    "seoTitle": "Can your smart glasses reply to a message by voice?",
+    "seoDescription": "Hearing an alert, listening to a message and sending a reply are three different tasks. Ask for a demonstration of the one you need in your own app.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-15T09:12:30+08:00"),
+    "updatedAt": new Date("2026-12-15T09:12:30+08:00"),
+    "id": "82994dda-5737-5c6b-a36a-9a4dd5f770ff",
+    "type": "news",
+    "imageUrl": "/images/editorial/smart-glasses-app-voice-reply.webp",
+    "imageAlt": "Dark smart glasses with thick temples beside a smartphone on a café table",
+    "contentLocale": "en",
+    "body": "Yonhap reported that KakaoTalk messaging and calling features are available on Google-powered Intelligent Eyewear in South Korea. Its account describes hearing incoming messages and replying by voice on that platform. Those details matter when someone asks whether another pair of glasses “works with messaging”.\n\n## What happened on the phone?\n\nA sales demonstration begins with a chime in the glasses. The presenter reads a message from a phone and sends a spoken reply. From across the counter it can be hard to tell whether the presenter touched the screen between those steps.\n\nAsk the seller to repeat the sequence with a test account and a harmless sample message. Keep the phone in view. Record which device announces the sender, which one reads the words and whether the reply reaches the intended test conversation.\n\n## Ask about one app in one market\n\nFor CoWin GL1 Smart Glasses, send the app name, phone model, operating system, language and sales region before ordering. Ask sales to confirm the exact configuration and identify any companion app or paid service involved.\n\nA reply that confirms audio playback still leaves the messaging question open. Keep the feature marked as unconfirmed until the seller can document it for that combination. The Korean announcement concerns different eyewear and establishes no KakaoTalk support for GL1.",
+    "seoKeywords": "smart glasses app compatibility, GL1 smart glasses",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Ask about a specific task in a specific phone app.",
+      "Record the phone, market and app version in the demonstration."
+    ],
+    "sources": [
+      {
+        "id": "183a71b1-afc9-5733-8abe-d1f8a938727e",
+        "articleId": "82994dda-5737-5c6b-a36a-9a4dd5f770ff",
+        "name": "Yonhap News Agency",
+        "domain": "en.yna.co.kr",
+        "url": "https://en.yna.co.kr/view/AEN20261214004200320",
+        "title": "KakaoTalk, Tmap available on Google-powered AI glasses · 14 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-14T12:00:00Z"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-15T09:12:30+08:00")
+      }
+    ]
+  },
+  {
     "slug": "smart-glasses-prescription-insert-questions",
     "title": "Can a prescription insert fit these smart glasses?",
     "excerpt": "A prescription insert is frame-specific. Ask for the exact frame code, the available lens option and an itemised quote before ordering smart glasses.",

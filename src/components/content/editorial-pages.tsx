@@ -100,7 +100,7 @@ export function EditorialArticle({ locale, type, article }: { locale: Locale; ty
           if (lines.every((line) => /^[-*]\s+/.test(line))) return <ul key={id}>{lines.map((line, lineIndex) => <li key={lineIndex}>{line.replace(/^[-*]\s+/, "")}</li>)}</ul>;
           return <p key={id}>{lines.join(" ")}</p>;
         })}
-        {article.slug === "smart-glasses-prescription-insert-questions" && <Link href="/en/products/g300">Explore G300 Smart Glasses</Link>}{["smart-glasses-audio-demo", "open-ear-glasses-fit-comparison"].includes(article.slug) && <Link href="/en/products/g200-sport-audio-glasses">Explore G200 Sport Audio Glasses</Link>}
+        {article.slug === "smart-glasses-prescription-insert-questions" && <Link href="/en/products/g300">Explore G300 Smart Glasses</Link>}{article.slug === "smart-glasses-app-voice-reply" && <Link href="/en/products/gl1">Explore GL1 Smart Glasses</Link>}{["smart-glasses-audio-demo", "open-ear-glasses-fit-comparison"].includes(article.slug) && <Link href="/en/products/g200-sport-audio-glasses">Explore G200 Sport Audio Glasses</Link>}
         {sources.length > 0 && <section id="article-sources" className="border-t border-[var(--line)] pt-5" aria-labelledby="article-sources-title">
           <h2 id="article-sources-title">{labels.originalSource}</h2>
           <ul className="mt-3 grid gap-2">{sources.map((source) => <li key={source.id}>
