@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "open-ear-glasses-speech-cafe-test",
+    "title": "Can you follow a podcast on open-ear glasses in a café?",
+    "excerpt": "A familiar voice can sound clear at home and lose words in a busy café. Compare the same short clip at the same volume when trying open-ear glasses.",
+    "seoTitle": "Can you follow a podcast on open-ear glasses in a café?",
+    "seoDescription": "A familiar voice can sound clear at home and lose words in a busy café. Compare the same short clip at the same volume when trying open-ear glasses.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-16T09:53:01+08:00"),
+    "updatedAt": new Date("2026-12-16T09:53:01+08:00"),
+    "id": "9493fc5f-cd24-5939-b823-f6f1a409f859",
+    "type": "news",
+    "imageUrl": "/images/editorial/open-ear-glasses-speech-cafe-test.webp",
+    "imageAlt": "Blue mirrored sports audio glasses resting on a wooden bench by a running track",
+    "contentLocale": "en",
+    "body": "Cirrus Logic and xMEMS announced an audio platform that pairs the IVM6320 drive chip with PulseAir speakers for smart glasses. The announcement describes components available to designers. It does not identify the audio parts in the G200.\n\n## Listen for the words you miss\n\nPlay a short spoken passage in a quiet room. Choose one that includes a name, a time or an address. It is easy to follow the general idea of a podcast while missing the one detail you needed.\n\nTry the same passage while seated in a busy café. Keep the phone, playback setting and fit of the glasses the same. Make a note of which words you would have to replay.\n\n## Can the next person follow the podcast too?\n\nWhen trying the G200 Sport Audio Glasses, we would add one more check. Ask a willing companion at the next seat whether they can make out the words at your usual listening level. Use a public recording for this.\n\nThe two listeners may give quite different answers. Someone who uses glasses for language lessons may care most about consonants. A commuter sharing a table may put more weight on how much speech reaches the next seat.",
+    "seoKeywords": "open-ear audio glasses, G200 sound comparison",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Compare the same speech clip in both settings.",
+      "Confirm the finished model before relying on component news."
+    ],
+    "sources": [
+      {
+        "id": "ab0b4bab-3b58-59c6-b55d-ea2ef1e29b44",
+        "articleId": "9493fc5f-cd24-5939-b823-f6f1a409f859",
+        "name": "Cirrus Logic",
+        "domain": "cirrus.com",
+        "url": "https://www.cirrus.com/news/2026/xmems-integrated-audio-platform-smart-glasses",
+        "title": "Cirrus Logic and xMEMS announce an audio platform for smart glasses · 15 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-15T12:00:00Z"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-16T09:53:01+08:00")
+      }
+    ]
+  },
+  {
     "slug": "smart-glasses-app-voice-reply",
     "title": "Can your smart glasses reply to a message by voice?",
     "excerpt": "Hearing an alert, listening to a message and sending a reply are three different tasks. Ask for a demonstration of the one you need in your own app.",
