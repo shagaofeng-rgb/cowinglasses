@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "smart-glasses-ai-feature-country-account",
+    "title": "Will the AI feature on a pair of smart glasses work abroad?",
+    "excerpt": "A voice demo proves what worked on one account in one place. Ask which country, software version and account the seller used before ordering.",
+    "seoTitle": "Will the AI feature on a pair of smart glasses work abroad?",
+    "seoDescription": "A voice demo proves what worked on one account in one place. Ask which country, software version and account the seller used before ordering.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-17T09:17:41+08:00"),
+    "updatedAt": new Date("2026-12-17T09:17:41+08:00"),
+    "id": "41fabd5f-5e1a-58bd-9888-43e069a216d2",
+    "type": "news",
+    "imageUrl": "/images/editorial/smart-glasses-ai-feature-country-account.webp",
+    "imageAlt": "Black smart glasses and a smartphone showing an audio waveform on a café table",
+    "contentLocale": "en",
+    "body": "TechCrunch reported on December 16 that Meta had started rolling out its Muse assistant on Meta glasses. The initial beta was available to users in the United States.\n\n## A language setting answers only part of the question\n\nAn English-speaking customer in another country can watch a US demonstration and understand every word. Can that customer activate the same service with a local account? The recording cannot answer that.\n\nAsk the seller to show the model, app version and account region used in the demo. Ask whether the feature is generally available or part of a limited test. Record the date, because availability can change between a sample order and a larger purchase.\n\n## What to confirm for a G300 order\n\nOur G300 Smart Glasses page asks buyers to confirm the configuration with sales before payment. The Muse announcement concerns Meta devices and gives no evidence of Muse support on the G300.\n\nIf one voice feature matters to the purchase, name it in the enquiry and specify where you will use it. Request a demonstration on that exact configuration or a written answer explaining what remains unconfirmed.",
+    "seoKeywords": "smart glasses feature availability, G300, account region",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Confirm which country and account the demonstration used.",
+      "Check the feature again on the quoted model."
+    ],
+    "sources": [
+      {
+        "id": "90a24ea4-71fb-56fb-bbe4-31ef4e6987b7",
+        "articleId": "41fabd5f-5e1a-58bd-9888-43e069a216d2",
+        "name": "TechCrunch",
+        "domain": "techcrunch.com",
+        "url": "https://techcrunch.com/2026/12/16/muse-arrives-on-meta-ai-glasses-in-the-us/",
+        "title": "Muse arrives on Meta AI glasses in the US · 16 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-16"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-17T09:17:41+08:00")
+      }
+    ]
+  },
+  {
     "slug": "open-ear-glasses-speech-cafe-test",
     "title": "Can you follow a podcast on open-ear glasses in a café?",
     "excerpt": "A familiar voice can sound clear at home and lose words in a busy café. Compare the same short clip at the same volume when trying open-ear glasses.",
