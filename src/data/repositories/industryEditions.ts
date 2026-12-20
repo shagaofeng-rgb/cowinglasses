@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "smart-glasses-frame-weight-lenses",
+    "title": "Do the lenses count in a smart glasses weight claim?",
+    "excerpt": "A frame weight helps narrow a shortlist. For a fair comparison, find out which lenses were on the scale and try the pair you intend to wear.",
+    "seoTitle": "Do the lenses count in a smart glasses weight claim?",
+    "seoDescription": "A frame weight helps narrow a shortlist. For a fair comparison, find out which lenses were on the scale and try the pair you intend to wear.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-20T12:37:04+08:00"),
+    "updatedAt": new Date("2026-12-20T12:37:04+08:00"),
+    "id": "aa3a73af-4b55-597b-959d-4833dceef5a8",
+    "type": "news",
+    "imageUrl": "/images/editorial/smart-glasses-frame-weight-lenses.webp",
+    "imageAlt": "Two pairs of smart glasses on an optician’s oak counter beside a small mirror and case",
+    "contentLocale": "en",
+    "body": "Korea JoongAng Daily reported on December 18 that preorders for Samsung’s Intelligent Eyewear collection had opened in New York on November 12. The collection involves Google, Gentle Monster and Warby Parker.\n\n## Two frames on the counter\n\nA shopper tries on a clear demonstration pair and asks for a different lens option. Even if the frame stays the same, the finished pair can feel different across the nose. The position of the weight matters as well as the total.\n\nAsk the seller to identify what was weighed. An empty frame, a display pair and a pair fitted for a customer are three different samples. If a shop can weigh the display pair, record the lens type alongside the reading.\n\n## How to read the 43 g entry\n\nOur GL1 Smart Glasses page lists a frame weight of 43 g. We would keep the word “frame” beside that number until the supplier confirms the lens configuration used for the measurement.\n\nFor a store ordering samples, photograph the exact pair on the scale and keep the model and lens details with the image. A later shipment can then be checked against a sample the buyer recognises.",
+    "seoKeywords": "smart glasses frame weight, GL1, lenses",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Confirm which lenses were fitted when weighing the frame.",
+      "Keep the sample configuration with the measurement."
+    ],
+    "sources": [
+      {
+        "id": "0c09bd71-6bef-585c-a733-25d285db950c",
+        "articleId": "aa3a73af-4b55-597b-959d-4833dceef5a8",
+        "name": "Korea JoongAng Daily",
+        "domain": "koreajoongangdaily.com",
+        "url": "https://www.koreajoongangdaily.com/business/samsungs-intelligent-eyewear-sets-sights-on-smart-glasses-in-collab-with-google-gentle-monster-and-warby-parker/13030599",
+        "title": "Samsung’s Intelligent Eyewear sets sights on smart glasses in collab with Google, Gentle Monster and Warby Parker · 18 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-18"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-20T12:37:04+08:00")
+      }
+    ]
+  },
+  {
     "slug": "smart-glasses-ai-feature-country-account",
     "title": "Will the AI feature on a pair of smart glasses work abroad?",
     "excerpt": "A voice demo proves what worked on one account in one place. Ask which country, software version and account the seller used before ordering.",
