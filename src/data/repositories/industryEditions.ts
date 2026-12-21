@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "sport-audio-glasses-phone-free-playback",
+    "title": "Can you leave your phone behind with sport audio glasses?",
+    "excerpt": "Check where the music is stored and which device plays it. A hands-free demo can still rely on a nearby phone.",
+    "seoTitle": "Can you leave your phone behind with sport audio glasses?",
+    "seoDescription": "Check where the music is stored and which device plays it. A hands-free demo can still rely on a nearby phone.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-21T09:27:26+08:00"),
+    "updatedAt": new Date("2026-12-21T09:27:26+08:00"),
+    "id": "27bf2023-a0e8-52be-a469-7d4843726b46",
+    "type": "news",
+    "imageUrl": "/images/editorial/sport-audio-glasses-phone-free-playback.webp",
+    "imageAlt": "Blue mirrored wraparound audio glasses beside a phone and running belt at a track",
+    "contentLocale": "en",
+    "body": "In its December 18 review of 2026, Meta described music, calls and conversations with an AI assistant on Ray-Ban Meta Audio glasses. Those features belong to the product Meta described.\n\n## A question a runner can ask in the shop\n\nA runner wants to leave the phone in a locker and listen to a downloaded playlist. The sales assistant starts a song on a phone beside the glasses. The shopper hears the track. The phone is still doing the work.\n\nAsk the shop to show where the playlist is saved. A download on the phone can solve a mobile coverage problem while leaving the phone responsible for playback.\n\n## What our G200 listing confirms\n\nThe G200 Sport Audio Glasses listing specifies open-ear Bluetooth audio and Bluetooth 5.3. It does not establish that the glasses have a local music library or can play a saved track on their own.\n\nIf leaving the phone behind is essential, ask for a demonstration with the source device disconnected before buying. Keep that result separate from a test of how the frames fit on a run.",
+    "seoKeywords": "audio glasses Bluetooth playback, G200",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Check where the playlist is saved.",
+      "Test playback with the phone disconnected."
+    ],
+    "sources": [
+      {
+        "id": "b57bf664-0ec8-5ddb-94de-7f4728865a35",
+        "articleId": "27bf2023-a0e8-52be-a469-7d4843726b46",
+        "name": "Meta",
+        "domain": "about.fb.com",
+        "url": "https://about.fb.com/news/2026/12/meta-2026-highlights-ai-glasses-data-centers-muse-youth-well-being/",
+        "title": "Meta’s 2026 Highlights: Muse, AI Glasses, and Building a Positive AI Future · 18 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-18"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-21T09:27:26+08:00")
+      }
+    ]
+  },
+  {
     "slug": "smart-glasses-frame-weight-lenses",
     "title": "Do the lenses count in a smart glasses weight claim?",
     "excerpt": "A frame weight helps narrow a shortlist. For a fair comparison, find out which lenses were on the scale and try the pair you intend to wear.",
