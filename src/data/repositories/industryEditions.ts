@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "smart-glasses-playback-time-standby-demo",
+    "title": "Will five hours of smart glasses playback last a working day?",
+    "excerpt": "A playback figure tells you about one activity. To judge a working day, ask what the glasses do between listening sessions.",
+    "seoTitle": "Will five hours of smart glasses playback last a working day?",
+    "seoDescription": "A playback figure tells you about one activity. To judge a working day, ask what the glasses do between listening sessions.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-22T09:16:35+08:00"),
+    "updatedAt": new Date("2026-12-22T09:16:35+08:00"),
+    "id": "99f415d2-63c2-5c9e-936a-85b8f96f4ae0",
+    "type": "news",
+    "imageUrl": "/images/editorial/smart-glasses-playback-time-standby-demo.webp",
+    "imageAlt": "Dark smart glasses, a folded cleaning cloth and a case on a trade show display table",
+    "contentLocale": "en",
+    "body": "In a December 21 announcement, Himax said it would showcase low-power, always-on AI and smart glasses technologies at CES 2027. The announcement describes technology the supplier plans to exhibit.\n\n## Three hours of listening in an eight-hour day\n\nConsider someone who listens for an hour on each commute and another hour at lunch. That adds up to three hours. During the other five hours the glasses might stay connected, take a call or sit switched off in a case.\n\nThe listening time is identical in those examples. The battery use between sessions can vary.\n\n## A test a buyer can repeat\n\nOur V03 Pro Smart Glasses page quotes about five hours of playback. It gives no basis for assuming five hours of continuous AI use or a particular Himax component inside the frame.\n\nFor a sample trial, use the same phone and volume on two days. Log the start and end of each session and note what stayed connected in between. A battery reading after the journey home answers the question the commuter came in with.",
+    "seoKeywords": "smart glasses playback time, V03 Pro",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Record what stays connected during breaks.",
+      "Repeat the trial at the same volume."
+    ],
+    "sources": [
+      {
+        "id": "b0827e7b-8921-5132-925b-f85f49f77390",
+        "articleId": "99f415d2-63c2-5c9e-936a-85b8f96f4ae0",
+        "name": "Himax Technologies",
+        "domain": "globenewswire.com",
+        "url": "https://www.globenewswire.com/news-release/2026/12/21/3424885/8267/en/himax-to-showcase-ultralow-power-always-on-wiseeye-ai-smart-glasses-innovations-and-automotive-display-leadership-at-ces-2027.html",
+        "title": "Himax to Showcase Ultralow Power Always-On WiseEye AI, Smart Glasses Innovations, and Automotive Display Leadership at CES 2027 · 21 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-21"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-22T09:16:35+08:00")
+      }
+    ]
+  },
+  {
     "slug": "sport-audio-glasses-phone-free-playback",
     "title": "Can you leave your phone behind with sport audio glasses?",
     "excerpt": "Check where the music is stored and which device plays it. A hands-free demo can still rely on a nearby phone.",
