@@ -56,7 +56,7 @@ export function AnalyticsPreferences({ locale }: { locale: Locale }) {
 
 export function AnalyticsConsent({ locale }: { locale: Locale }) {
   const prompt = useRef<HTMLElement>(null);
-  const mode = useSyncExternalStore<"notice" | "preferences" | "hidden">(
+  const mode = useSyncExternalStore<"initial" | "notice" | "preferences" | "hidden">(
     (notify) => {
       window.addEventListener(analyticsConsentEvent, notify);
       return () =>
@@ -67,7 +67,7 @@ export function AnalyticsConsent({ locale }: { locale: Locale }) {
       try { return window.localStorage.getItem(analyticsConsentKey) === null ? "notice" : "hidden"; }
       catch { return "hidden"; }
     },
-    () => "notice",
+    () => "initial",
   );
   useEffect(() => {
     if (mode === "preferences") prompt.current?.focus();
@@ -106,18 +106,20 @@ export function AnalyticsConsent({ locale }: { locale: Locale }) {
         <div className="flex shrink-0 gap-2">
           <button
             type="button"
+            disabled={mode === "initial"}
             onClick={() => {
               setConsent("granted");
               trackStorefrontEvent("page_view", { consent: "granted" });
             }}
-            className="min-h-9 rounded-lg bg-[var(--lime)] px-3 py-1.5 text-xs font-bold text-black"
+            className="min-h-9 rounded-lg bg-[var(--lime)] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-70"
           >
             {t[2]}
           </button>
           <button
             type="button"
+            disabled={mode === "initial"}
             onClick={() => setConsent("denied")}
-            className="min-h-9 rounded-lg border border-white/35 px-3 py-1.5 text-xs font-bold"
+            className="min-h-9 rounded-lg border border-white/35 px-3 py-1.5 text-xs font-bold disabled:opacity-70"
           >
             {t[3]}
           </button>

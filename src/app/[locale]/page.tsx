@@ -34,6 +34,7 @@ export async function generateMetadata({
       url: new URL(path, siteConfig.url),
       siteName: siteConfig.name,
       type: "website",
+      images: [{ url: siteConfig.socialImage, alt: siteConfig.name }],
     },
   };
 }
