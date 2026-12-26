@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Apple, ArrowUpRight, Bluetooth, ChevronDown, CircleHelp, Glasses, Mail, Plus, Ruler, Search, ShieldCheck, Smartphone, Truck, Undo2 } from "lucide-react";
 import { collectionPaths } from "@/config/navigation";
 import { businessDetails } from "@/config/business";
+import { cataloguePageSize, filterCatalogue, getCatalogueFilters, getCatalogueProducts } from "@/lib/catalogue";
 import { localize, type Locale } from "@/lib/i18n";
 import { modelCode, sportModelSlug } from "@/lib/product-model";
 import { messages } from "@/messages";
@@ -74,20 +75,12 @@ function Catalogue({ locale, products, collection, search }: { locale: Locale; p
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const query = params.get("q") ?? "";
-  const selectedFeature = params.get("feature");
-  const feature = selectedFeature === "all" ? "" : selectedFeature ?? "";
-  const selectedSort = params.get("sort");
-  const sort = selectedSort === "low" || selectedSort === "high" ? selectedSort : "";
-  const available = products.filter((product) => !product.demo && (!collection || product.collections.includes(collection)));
-  const match = query.toLocaleLowerCase(locale);
-  const filtered = available.filter((product) => (
-    [product.slug, localize(product.name, locale), localize(product.description, locale), ...product.features, ...product.features.map((item) => storefrontFeatureName(locale, item))].join(" ").toLocaleLowerCase(locale).includes(match) &&
-    (!feature || product.features.some((value) => value === feature))
-  ));
+  const { query, feature, sort } = getCatalogueFilters(params);
+  const available = getCatalogueProducts(products, collection);
+  const filtered = filterCatalogue(available, locale, query, feature);
   const rank = (slug: string) => modelOrder.indexOf(slug) === -1 ? modelOrder.length : modelOrder.indexOf(slug);
   filtered.sort((a, b) => sort === "low" ? a.usdPrice - b.usdPrice : sort === "high" ? b.usdPrice - a.usdPrice : rank(a.slug) - rank(b.slug));
-  const size = 6;
+  const size = cataloguePageSize;
   const { currentPage, totalPages, start } = clampPage(params.get("page"), filtered.length, size);
   const title = collection ? collectionTitles[locale][collection] : search ? t.nav.search : t.shop.title;
   const modelFeatures = [...new Set(available.flatMap((product) => product.features))].sort();
@@ -131,7 +124,7 @@ function Catalogue({ locale, products, collection, search }: { locale: Locale; p
       </div>
       <div className={styles.resultsLine} aria-live="polite"><span>{filtered.length} {ui.models}</span><span>{size} {ui.perPage}</span></div>
       {filtered.length ? <>
-        <div className={styles.catalogGrid}>{filtered.slice(start, start + size).map((product) => <ProductCard product={product} locale={locale} key={product.id} />)}</div>
+        <div className={styles.catalogGrid}>{filtered.slice(start, start + size).map((product, index) => <ProductCard product={product} locale={locale} eagerImage={index < 3} key={product.id} />)}</div>
         <Pagination locale={locale} currentPage={currentPage} totalPages={totalPages} hrefForPage={(page) => href({ page: page === 1 ? "" : String(page) })} label={title} />
       </> : <div className={styles.emptyState}>
         <Glasses size={34} aria-hidden="true" /><p>{t.common.noResults}</p>

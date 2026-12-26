@@ -73,13 +73,11 @@ export async function POST(request: Request) {
         locale, name, email, company, destination, quantity, purpose, message,
       }).onConflictDoNothing().returning({ id: quoteRequests.id, reference: quoteRequests.reference });
       if (!saved) return { status: 409 };
-      if (smtp) {
-        await tx.insert(syncJobs).values({
-          id: saved.id,
-          type: quoteEmailJobType,
-          requestPayload: { trigger: "storefront", reference: saved.reference },
-        });
-      }
+      await tx.insert(syncJobs).values({
+        id: saved.id,
+        type: quoteEmailJobType,
+        requestPayload: { trigger: "storefront", reference: saved.reference },
+      });
       return { status: 201, reference: saved.reference, quoteId: saved.id };
     });
     const { quoteId } = result;

@@ -9,7 +9,7 @@ import { salesCopy } from "@/messages/sales";
 import { storefrontLabels } from "@/messages/storefront";
 import styles from "@/components/layout/storefront-design.module.css";
 
-export function ProductCard({ product, locale }: { product: Product; locale: Locale }) {
+export function ProductCard({ product, locale, eagerImage = false }: { product: Product; locale: Locale; eagerImage?: boolean }) {
   const name = localize(product.name, locale);
   const ui = storefrontLabels(locale);
   const href = `/${locale}/products/${product.slug}`;
@@ -17,7 +17,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
   return (
     <article className={styles.productCard}>
       <Link href={href} className={styles.productCardMedia} aria-label={name}>
-        <Image src={product.heroImage} alt="" fill quality={85} sizes="(max-width: 360px) 92vw, (max-width: 767px) 46vw, (max-width: 1536px) 31vw, 440px" />
+        <Image src={product.heroImage} alt="" fill quality={85} loading={eagerImage ? "eager" : "lazy"} sizes="(max-width: 360px) 92vw, (max-width: 767px) 46vw, (max-width: 1536px) 31vw, 440px" />
         <span className={styles.mediaBadge}>{modelCode(product.slug)}</span>
         <ArrowUpRight size={18} className="rtl:-rotate-90" aria-hidden="true" />
       </Link>

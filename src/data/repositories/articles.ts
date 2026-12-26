@@ -2,11 +2,11 @@ import "server-only";
 import { industryEditions } from "./industryEditions";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { getDatabase, isDatabaseConfigured } from "@/db/client";
 import { retryDatabaseRead } from "@/db/read-retry";
 import { articleSources, contentArticles, contentArticleTranslations } from "@/db/schema";
-import type { Locale } from "@/types/localization";
+import { locales, type Locale } from "@/types/localization";
 
 export type PublicArticleType = "news" | "blog";
 export type PublicArticleSource = typeof articleSources.$inferSelect;
@@ -44,6 +44,7 @@ async function loadIndex() {
   const [translations, feedSources] = await Promise.all([
     entries.length ? db.select({
       articleId: translation.articleId, locale: translation.locale, title: translation.title, excerpt: translation.excerpt,
+      hasBody: sql<boolean>`coalesce(length(btrim(${translation.body})), 0) > 0`,
     }).from(translation).where(inArray(translation.articleId, entries.map((entry) => entry.id))) : [],
     newsIds.length ? db.selectDistinctOn([articleSources.articleId], {
       articleId: articleSources.articleId, name: articleSources.name, url: articleSources.url,
@@ -99,7 +100,7 @@ function toSummary(entry: SummaryRow, locale: Locale, localized?: SummaryTransla
 }
 
 function summariesFromIndex(index: EditorialIndex, type: PublicArticleType, locale: Locale): PublicArticleSummary[] {
-  const localized = new Map(index.translations.filter((row) => row.locale === locale).map((row) => [row.articleId, row]));
+  const localized = new Map(index.translations.filter((row) => row.locale === locale && row.hasBody && row.title.trim()).map((row) => [row.articleId, row]));
   const items = index.entries.filter((entry) => entry.type === type).map((entry) => toSummary(entry, locale, localized.get(entry.id)));
   if (type !== "news") return items;
   const slugs = new Set(items.map(item => item.slug));
@@ -113,17 +114,22 @@ export const getPublishedArticles = cache(async (type: PublicArticleType, locale
 });
 
 /** Only known, published slugs can trigger a detail read; all languages share its cache entry. */
-export const getPublishedArticle = cache(async (type: PublicArticleType, slug: string, locale: Locale = "en"): Promise<PublicArticle | null> => {
+export const getPublishedArticle = cache(async (type: PublicArticleType, slug: string, locale: Locale = "en"): Promise<(PublicArticle & { availableLocales: Locale[] }) | null> => {
   const index = await getIndex();
   const indexed = index?.entries.find((entry) => entry.type === type && entry.slug === slug);
-  if (!indexed) return industryEditions.find(a => a.type === type && a.slug === slug) ?? null;
+  if (!indexed) {
+    const fallback = industryEditions.find((item) => item.type === type && item.slug === slug);
+    return fallback ? { ...fallback, availableLocales: [fallback.contentLocale] } : null;
+  }
 
   const detail = await cachedDetail([indexed.id, new Date(indexed.updatedAt).toISOString()]);
   if (!detail || detail.entry.slug !== slug || detail.entry.type !== type) return null;
   const { entry, translations, sources } = detail;
-  const localized = translations.find((row) => row.locale === locale);
+  const completeTranslations = translations.filter((row) => row.title.trim() && row.body?.trim());
+  const localized = completeTranslations.find((row) => row.locale === locale);
   return {
     ...toSummary(entry, locale, localized),
+    availableLocales: locales.filter((language) => language === "en" || completeTranslations.some((row) => row.locale === language)),
     body: localized?.body || entry.body, seoTitle: localized?.seoTitle || entry.seoTitle,
     seoDescription: localized?.seoDescription || entry.seoDescription, seoKeywords: localized?.seoKeywords || entry.seoKeywords,
     editorialDisclaimer: entry.editorialDisclaimer, keyTakeaways: localized?.keyTakeaways || [],

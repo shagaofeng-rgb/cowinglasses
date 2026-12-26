@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { RoutePage } from "@/components/commerce/route-page";
 import { shippingDestinationLabels } from "@/lib/shipping-destination-labels";
 import { isLocale, locales } from "@/lib/i18n";
 import { siteConfig } from "@/config/site";
+import { collectionPaths } from "@/config/navigation";
+import { getCatalogueLocation, type CatalogueQuery } from "@/lib/catalogue";
 import { getStoreProducts } from "@/data/repositories/products";
 import { noIndexStorefrontPaths, storefrontRoutePaths } from "@/lib/seo/sitemap-config";
 import { isCollectionIndexable } from "@/lib/seo/collection-indexability";
@@ -15,7 +17,13 @@ import { faqCopy } from "@/messages/support";
 import { policyCopy } from "@/messages/policies";
 import { salesCopy } from "@/messages/sales";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string; segments?: string[] }> }): Promise<Metadata> {
+type RouteProps = { params: Promise<{ locale: string; segments?: string[] }>; searchParams: Promise<CatalogueQuery> };
+
+function catalogueCollection(path: string) {
+  return collectionPaths.find((slug) => path === `collections/${slug}`);
+}
+
+export async function generateMetadata({ params, searchParams }: RouteProps): Promise<Metadata> {
   const { locale, segments = [] } = await params;
   const path = segments.join("/");
   if (!isLocale(locale) || !storefrontRoutePaths.has(path)) notFound();
@@ -44,23 +52,28 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
   const [title, description] = entries[path] ??
     (guide ? [guide.title, guide.intro] : collectionTitle ? [collectionTitle, `${collectionTitle} · ${t.shop.intro}`] : [siteConfig.name, siteConfig.description]);
-  const indexable = !noIndexStorefrontPaths.has(path) &&
-    (!path.startsWith("collections/") || isCollectionIndexable(path, await getStoreProducts()));
+  const collection = catalogueCollection(path);
+  const catalogue = path === "shop" || collection
+    ? getCatalogueLocation(`/${locale}/${path}`, await getStoreProducts(), locale, collection, await searchParams)
+    : undefined;
+  const pageSuffix = catalogue?.pageSuffix ?? "";
+  const indexable = !noIndexStorefrontPaths.has(path) && !catalogue?.hasFilters &&
+    (!collection || isCollectionIndexable(path, await getStoreProducts()));
 
   return {
     title: { absolute: `${title} | ${siteConfig.name}` },
     description,
     robots: indexable ? undefined : { index: false, follow: true },
     alternates: {
-      canonical: `/${locale}/${path}`,
+      canonical: `/${locale}/${path}${pageSuffix}`,
       languages: indexable ? {
-        ...Object.fromEntries(locales.map((language) => [language, `/${language}/${path}`])),
-        "x-default": `/en/${path}`,
+        ...Object.fromEntries(locales.map((language) => [language, `/${language}/${path}${pageSuffix}`])),
+        "x-default": `/en/${path}${pageSuffix}`,
       } : undefined,
     },
   };
 }
-export default async function RoutedPage({ params }: { params: Promise<{ locale: string; segments?: string[] }> }) {
+export default async function RoutedPage({ params, searchParams }: RouteProps) {
   const { locale, segments = [] } = await params;
   const path = segments.join("/");
   if (!isLocale(locale) || !storefrontRoutePaths.has(path)) notFound();
@@ -70,6 +83,11 @@ export default async function RoutedPage({ params }: { params: Promise<{ locale:
   const usesCatalogue = ["shop", "compare", "search", "cart", "checkout", "quote"].includes(path) || path.startsWith("collections/");
   // Display only. The order endpoint reads current SKU prices and inventory in its transaction.
   const products = usesCatalogue ? await getStoreProducts() : undefined;
+  const collection = catalogueCollection(path);
+  if (products && (path === "shop" || path === "search" || collection)) {
+    const { redirectTo } = getCatalogueLocation(`/${locale}/${path}`, products, locale, collection, await searchParams);
+    if (redirectTo) permanentRedirect(redirectTo);
+  }
 
   const destinationLabels = path === "checkout" || path === "support/shipping-delivery" ? shippingDestinationLabels(locale) : undefined;
 

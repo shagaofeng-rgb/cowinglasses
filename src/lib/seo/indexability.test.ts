@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { products } from "@/data/fixtures/products";
+import { getCatalogueLocation } from "@/lib/catalogue";
+import { getEditorialAlternates } from "@/lib/seo/editorial-alternates";
 import { getProductLanguageAlternates, getProductSearchLocales, isProductLocaleIndexable } from "@/lib/seo/product-indexability";
 import { indexableStorefrontPaths, noIndexStorefrontPaths } from "@/lib/seo/sitemap-config";
 import { legacyStorefrontRedirects } from "@/lib/seo/legacy-redirects";
@@ -63,4 +65,30 @@ test("transactional routes are excluded from sitemap configuration", () => {
   assert.equal(publicPaths.includes("/checkout"), false);
   assert.equal(publicPaths.includes("/account"), false);
   assert.equal(noIndexStorefrontPaths.has("cart"), true);
+});
+
+
+test("catalogue pagination keeps real pages canonical and redirects out-of-range pages", () => {
+  const live = products.find((product) => !product.demo);
+  assert.ok(live);
+  const catalogue = Array.from({ length: 17 }, (_, index) => ({ ...live, id: String(index) }));
+  assert.deepEqual(getCatalogueLocation("/en/shop", catalogue, "en", undefined, { page: "2" }), {
+    pageSuffix: "?page=2", hasFilters: false, redirectTo: undefined,
+  });
+  assert.equal(getCatalogueLocation("/en/shop", catalogue, "en", undefined, { page: "9999", utm_source: "example" }).redirectTo, "/en/shop?page=3&utm_source=example");
+  assert.equal(getCatalogueLocation("/en/shop", catalogue, "en", undefined, { page: "1", feature: "all" }).redirectTo, "/en/shop?feature=all");
+  assert.deepEqual(getCatalogueLocation("/en/shop", catalogue, "en", undefined, { page: "2", q: "no matching product" }), {
+    pageSuffix: "", hasFilters: true, redirectTo: "/en/shop?q=no+matching+product",
+  });
+});
+
+test("editorial alternates only advertise locales with a complete article", () => {
+  assert.deepEqual(getEditorialAlternates("news", "model-guide", "en", ["en"]), {
+    canonical: "/en/news/model-guide",
+    languages: { en: "/en/news/model-guide", "x-default": "/en/news/model-guide" },
+  });
+  assert.deepEqual(getEditorialAlternates("news", "model-guide", "es", ["en", "es"]), {
+    canonical: "/es/news/model-guide",
+    languages: { en: "/en/news/model-guide", es: "/es/news/model-guide", "x-default": "/en/news/model-guide" },
+  });
 });

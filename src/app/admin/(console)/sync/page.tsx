@@ -1,4 +1,4 @@
-import { count, desc, eq, max } from "drizzle-orm";
+import { and, count, desc, eq, max } from "drizzle-orm";
 import Link from "next/link";
 import { PageSizeSelect } from "@/components/admin/page-size-select";
 import { TablePagination } from "@/components/admin/table-pagination";
@@ -6,9 +6,12 @@ import { getDatabase } from "@/db/client";
 import { contentArticles, inventoryLevels, orders, payments, products, quoteRequests, syncJobs, trafficDailyRollups } from "@/db/schema";
 import { getAdminPermissionCodes, requirePermission } from "@/lib/admin/auth";
 import { getAdminPageHref, getAdminPagination } from "@/lib/admin/pagination";
-import { quoteEmailJobType } from "@/lib/commerce/providers/config";
+import { getTrafficRollupLastRun } from "@/lib/analytics/traffic";
+import { getNotificationIntegrationStatus, quoteEmailJobType } from "@/lib/commerce/providers/config";
+import { hasGoogleSitemapCredentials } from "@/lib/seo/google-search-console";
 import { googleSitemapJobType } from "@/lib/seo/google-sitemap-job";
-import { SubmitSitemapForm } from "./submit-sitemap-form";
+import { sendQueuedInquiries, submitSitemapNow } from "./actions";
+import { SyncTaskForm } from "./sync-task-form";
 
 function when(value: Date | string | null | undefined) {
   if (!value) return "暂无记录";
@@ -21,7 +24,9 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
   const admin = await requirePermission("settings.read");
   const { page, pageSize, offset } = getAdminPagination(await searchParams);
   const db = getDatabase();
-  const [catalogue, stock, order, payment, content, inquiry, rollup, google, jobs, total, permissions] = await Promise.all([
+  const smtp = getNotificationIntegrationStatus();
+  const googleConfigured = hasGoogleSitemapCredentials();
+  const [catalogue, stock, order, payment, content, inquiry, rollup, rollupRun, google, waitingMail, jobs, total, permissions] = await Promise.all([
     db.select({ date: max(products.updatedAt) }).from(products),
     db.select({ date: max(inventoryLevels.updatedAt) }).from(inventoryLevels),
     db.select({ date: max(orders.updatedAt) }).from(orders),
@@ -29,7 +34,9 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
     db.select({ date: max(contentArticles.updatedAt) }).from(contentArticles).where(eq(contentArticles.status, "published")),
     db.select({ date: max(quoteRequests.updatedAt) }).from(quoteRequests),
     db.select({ date: max(trafficDailyRollups.updatedAt) }).from(trafficDailyRollups),
+    getTrafficRollupLastRun(),
     db.select().from(syncJobs).where(eq(syncJobs.type, googleSitemapJobType)).orderBy(desc(syncJobs.createdAt)).limit(1),
+    db.select({ value: count() }).from(syncJobs).where(and(eq(syncJobs.type, quoteEmailJobType), eq(syncJobs.status, "queued"))),
     db.select().from(syncJobs).orderBy(desc(syncJobs.createdAt), desc(syncJobs.id)).limit(pageSize).offset(offset),
     db.select({ value: count() }).from(syncJobs),
     getAdminPermissionCodes(admin.id),
@@ -41,7 +48,7 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
     { label: "支付记录", date: payment[0].date, source: "支付服务商回调及后台对账", href: "/admin/payments", permission: "orders.read" },
     { label: "已发布内容", date: content[0].date, source: "内容发布记录", href: "/admin/blog", permission: "customers.read" },
     { label: "采购询价", date: inquiry[0].date, source: "商城表单与跟进记录", href: "/admin/quotes", permission: "customers.read" },
-    { label: "访问统计汇总", date: rollup[0].date, source: "每日 02:20 UTC 汇总", href: "/admin/analytics/traffic", permission: "analytics.read" },
+    { label: "访问统计汇总", date: rollupRun, source: `汇总数据最近写入 ${when(rollup[0].date)}`, href: "/admin/analytics/traffic", permission: "analytics.read" },
   ];
   const latest = google[0];
   const readback = latest?.result?.readback as { lastSubmitted?: string; lastDownloaded?: string; isPending?: boolean } | null | undefined;
@@ -64,7 +71,14 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
         <div><dt className="text-black/60">Google 读取时间</dt><dd>{when(readback?.lastDownloaded)}{readback?.isPending && " · 等待读取"}</dd></div>
       </dl>
       {latest?.errorMessage && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{latest.errorMessage}</p>}
-      {permissions.includes("settings.manage") && <SubmitSitemapForm />}
+      {!googleConfigured && <p className="mt-3 text-sm text-amber-800">等待配置 Google 服务账号凭据。</p>}
+      {googleConfigured && permissions.includes("settings.manage") && <SyncTaskForm action={submitSitemapNow} label="立即提交站点地图" />}
+    </section>
+    <section className="mt-5 rounded-2xl border border-black/10 bg-white p-5">
+      <h2 className="text-xl font-bold">采购询价邮件</h2>
+      <p className="mt-2 text-sm text-black/65">{waitingMail[0].value} 项待发送。{!smtp.configured && "SMTP 配置完成后可从这里发送待发邮件。"}</p>
+      {smtp.configured && waitingMail[0].value > 0 && permissions.includes("settings.manage") &&
+        <SyncTaskForm action={sendQueuedInquiries} label="发送待发邮件（每次最多 3 封）" />}
     </section>
     <section className="mt-6 overflow-hidden rounded-2xl border border-black/10 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 p-5">

@@ -32,6 +32,8 @@ export const siteDocumentMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
+  openGraph: { images: [{ url: siteConfig.socialImage, alt: siteConfig.name }] },
+  twitter: { card: "summary_large_image", images: [siteConfig.socialImage] },
 };
 export function SiteDocument({ children, lang, dir = "ltr" }: Readonly<{
   children: React.ReactNode; lang: string; dir?: "ltr" | "rtl";

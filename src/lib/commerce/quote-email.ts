@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { createTransport } from "nodemailer";
 import { businessDetails } from "@/config/business";
 import { siteConfig } from "@/config/site";
@@ -9,6 +9,15 @@ import { productSkus, quoteRequests, syncJobs } from "@/db/schema";
 import { quoteEmailJobType, type getSmtpConfiguration } from "@/lib/commerce/providers/config";
 
 type SmtpConfiguration = NonNullable<ReturnType<typeof getSmtpConfiguration>>;
+
+export async function deliverQueuedQuoteEmails(smtp: SmtpConfiguration) {
+  const jobs = await getDatabase().select({ id: syncJobs.id }).from(syncJobs)
+    .where(and(eq(syncJobs.type, quoteEmailJobType), eq(syncJobs.status, "queued")))
+    .orderBy(asc(syncJobs.createdAt), asc(syncJobs.id))
+    .limit(3);
+  await Promise.all(jobs.map(({ id }) => sendQueuedQuoteEmail(id, smtp)));
+  return jobs.length;
+}
 
 export async function sendQueuedQuoteEmail(quoteId: string, smtp: SmtpConfiguration) {
   const db = getDatabase();

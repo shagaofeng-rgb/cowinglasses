@@ -1,8 +1,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { and, desc, gte, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { getDatabase } from "@/db/client";
-import { storefrontEvents, trafficDailyRollups, webSessions } from "@/db/schema";
+import { storeSettings, storefrontEvents, trafficDailyRollups, webSessions } from "@/db/schema";
 import type { DateRange } from "@/lib/admin/date-range";
 
 type Summary = {
@@ -19,6 +19,7 @@ type Summary = {
   devices: { deviceType: string | null; sessions: number }[];
   latestEventAt: Date | null;
   latestRollupAt: Date | null;
+  latestRollupRunAt: Date | null;
 };
 
 function asDate(value: unknown): Date | null {
@@ -28,6 +29,14 @@ function asDate(value: unknown): Date | null {
     return Number.isNaN(parsed.valueOf()) ? null : parsed;
   }
   return null;
+}
+
+const trafficRollupSetting = "traffic_rollup_health";
+
+export async function getTrafficRollupLastRun(): Promise<Date | null> {
+  const [record] = await getDatabase().select({ value: storeSettings.value }).from(storeSettings)
+    .where(eq(storeSettings.key, trafficRollupSetting)).limit(1).catch(() => []);
+  return asDate(record?.value.completedAt);
 }
 
 const loadSummary = unstable_cache(async (from: string, to: string): Promise<Summary> => {
@@ -51,9 +60,10 @@ const loadSummary = unstable_cache(async (from: string, to: string): Promise<Sum
   // Status metadata must never take down the operational dashboard. This also
   // lets an older production database continue serving live raw-event metrics
   // until its optional rollup table has been migrated.
-  const [latestEvent, latestRollup] = await Promise.all([
+  const [latestEvent, latestRollup, latestRollupRunAt] = await Promise.all([
     db.select({ latestEventAt: sql<unknown>`max(${storefrontEvents.createdAt})` }).from(storefrontEvents).catch(() => []),
     db.select({ latestRollupAt: sql<unknown>`max(${trafficDailyRollups.updatedAt})` }).from(trafficDailyRollups).catch(() => []),
+    getTrafficRollupLastRun(),
   ]);
   return {
     pageViews: Number(eventMetrics[0]?.pageViews ?? 0),
@@ -69,6 +79,7 @@ const loadSummary = unstable_cache(async (from: string, to: string): Promise<Sum
     devices: devices.map((row) => ({ deviceType: row.deviceType, sessions: Number(row.sessions) })),
     latestEventAt: asDate(latestEvent[0]?.latestEventAt),
     latestRollupAt: asDate(latestRollup[0]?.latestRollupAt),
+    latestRollupRunAt,
   };
 }, ["traffic-analytics-summary"], { revalidate: 60, tags: ["traffic-analytics"] });
 
@@ -108,5 +119,9 @@ export async function rebuildTrafficDailyRollups(days = 2) {
     where s.started_at >= (current_date - (${safeDays} * interval '1 day'))
     group by 1, 2, 3, 4
   `);
+    const completedAt = new Date();
+    const value = { completedAt: completedAt.toISOString() };
+    await tx.insert(storeSettings).values({ key: trafficRollupSetting, value, updatedAt: completedAt })
+      .onConflictDoUpdate({ target: storeSettings.key, set: { value, updatedAt: completedAt } });
   });
 }

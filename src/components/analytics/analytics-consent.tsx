@@ -2,7 +2,8 @@
 
 import type { Locale } from "@/lib/i18n";
 import styles from "@/components/layout/storefront-design.module.css";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { analyticsConsentEvent, analyticsConsentKey } from "@/lib/analytics/consent";
 import { clearStorefrontAnalytics, trackStorefrontEvent } from "@/components/analytics/storefront-tracker";
 
 const copy = {
@@ -44,33 +45,36 @@ const copy = {
   ],
 } as const;
 
-const consentKey = "cowin-analytics-consent";
-const consentEvent = "cowin-analytics-consent-change";
 let preferencesOpen = false;
 
 export function AnalyticsPreferences({ locale }: { locale: Locale }) {
   return <button type="button" onClick={() => {
     preferencesOpen = true;
-    window.dispatchEvent(new Event(consentEvent));
+    window.dispatchEvent(new Event(analyticsConsentEvent));
   }} className="mt-3 text-start text-xs underline underline-offset-4">{copy[locale][0]}</button>;
 }
 
 export function AnalyticsConsent({ locale }: { locale: Locale }) {
-  const visible = useSyncExternalStore(
+  const prompt = useRef<HTMLElement>(null);
+  const mode = useSyncExternalStore<"notice" | "preferences" | "hidden">(
     (notify) => {
-      window.addEventListener(consentEvent, notify);
+      window.addEventListener(analyticsConsentEvent, notify);
       return () =>
-        window.removeEventListener(consentEvent, notify);
+        window.removeEventListener(analyticsConsentEvent, notify);
     },
     () => {
-      try { return preferencesOpen || window.localStorage.getItem(consentKey) === null; }
-      catch { return false; }
+      if (preferencesOpen) return "preferences";
+      try { return window.localStorage.getItem(analyticsConsentKey) === null ? "notice" : "hidden"; }
+      catch { return "hidden"; }
     },
-    () => false,
+    () => "notice",
   );
+  useEffect(() => {
+    if (mode === "preferences") prompt.current?.focus();
+  }, [mode]);
   function setConsent(value: "granted" | "denied") {
     try {
-      window.localStorage.setItem(consentKey, value);
+      window.localStorage.setItem(analyticsConsentKey, value);
     } catch {
       return;
     }
@@ -81,20 +85,23 @@ export function AnalyticsConsent({ locale }: { locale: Locale }) {
     } else {
       window.fbq?.("consent", "grant");
     }
-    window.dispatchEvent(new Event(consentEvent));
+    window.dispatchEvent(new Event(analyticsConsentEvent));
   }
   const t = copy[locale];
-  if (!visible) return null;
+  if (mode === "hidden") return null;
   return (
     <aside
+      ref={prompt}
       role="dialog"
       aria-label={t[0]}
-      className={`${styles.storeConsent} fixed inset-x-2 bottom-2 z-50 mx-auto max-w-xl rounded-2xl border border-white/20 bg-[#17231c]/[.98] p-3 text-white shadow-2xl backdrop-blur sm:inset-x-auto sm:bottom-3 sm:left-1/2 sm:w-[min(24rem,calc(100vw-2rem))] sm:p-3.5 sm:-translate-x-1/2`}
+      tabIndex={mode === "preferences" ? -1 : undefined}
+      data-preferences-open={mode === "preferences" ? "" : undefined}
+      className={styles.storeConsent}
     >
-      <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-2.5">
+      <div className="shell flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
         <div>
           <p className="text-sm font-bold">{t[0]}</p>
-          <p className="mt-1 max-w-[19rem] text-[11px] leading-4 text-white/75 sm:max-w-none sm:text-xs">{t[1]}</p>
+          <p className="text-xs leading-4 text-white/80">{t[1]}</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <button
@@ -103,14 +110,14 @@ export function AnalyticsConsent({ locale }: { locale: Locale }) {
               setConsent("granted");
               trackStorefrontEvent("page_view", { consent: "granted" });
             }}
-            className="rounded-lg bg-[var(--lime)] px-3 py-2 text-xs font-bold text-black"
+            className="min-h-9 rounded-lg bg-[var(--lime)] px-3 py-1.5 text-xs font-bold text-black"
           >
             {t[2]}
           </button>
           <button
             type="button"
             onClick={() => setConsent("denied")}
-            className="rounded-lg border border-white/35 px-3 py-2 text-xs font-bold"
+            className="min-h-9 rounded-lg border border-white/35 px-3 py-1.5 text-xs font-bold"
           >
             {t[3]}
           </button>

@@ -11,6 +11,11 @@ export class GoogleSitemapError extends Error {
   }
 }
 
+export function hasGoogleSitemapCredentials() {
+  return Boolean(process.env.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON?.trim() ||
+    (process.env.VERCEL_ENV !== "production" && process.env.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_FILE?.trim()));
+}
+
 async function readServiceAccount(): Promise<ServiceAccount> {
   try {
     const inline = process.env.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON;

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { analyticsConsentKey } from "@/lib/analytics/consent";
 type AnalyticsEventName = "page_view" | "product_view" | "add_to_cart" | "begin_checkout" | "order_created" | "engagement" | "scroll_depth";
 type QueuedEvent = { eventId: string; eventName: AnalyticsEventName; sessionId: string; path: string; referrer?: string; source?: string; medium?: string; campaign?: string; utmContent?: string; utmTerm?: string; metadata: Record<string, unknown> };
 const SESSION_KEY = "cowin-analytics-session";
@@ -59,7 +60,7 @@ export function clearStorefrontAnalytics() {
   void fetch("/api/storefront/events", { method: "DELETE", credentials: "same-origin", keepalive: true }).catch(() => {});
 }
 
-export function hasAnalyticsConsent() { try { return typeof window !== "undefined" && window.localStorage.getItem("cowin-analytics-consent") === "granted"; } catch { return false; } }
+export function hasAnalyticsConsent() { try { return typeof window !== "undefined" && window.localStorage.getItem(analyticsConsentKey) === "granted"; } catch { return false; } }
 export function getStorefrontSessionId() { try { return hasAnalyticsConsent() ? sessionId() : undefined; } catch { return undefined; } }
 export function trackStorefrontEvent(eventName: AnalyticsEventName, metadata: Record<string, unknown> = {}) {
   if (typeof window === "undefined" || !hasAnalyticsConsent()) return;

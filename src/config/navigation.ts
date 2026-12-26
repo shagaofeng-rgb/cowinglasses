@@ -1,6 +1,6 @@
 export const mainNavigation = [
   { href: "/shop", label: "shop" },
-  { href: "/collections/create", label: "explore" },
+  { href: "/collections/explore", label: "explore" },
   { href: "/how-it-works", label: "howItWorks" },
   { href: "/lens-guide", label: "lensGuide" },
   { href: "/support", label: "support" },
