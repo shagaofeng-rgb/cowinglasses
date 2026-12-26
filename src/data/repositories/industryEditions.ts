@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "sports-audio-glasses-team-intercom-check",
+    "title": "Can everyone in a cycling group talk through their glasses?",
+    "excerpt": "To check a group intercom claim, ask the seller to show how a second rider joins and replies. A solo audio demo leaves that question open.",
+    "seoTitle": "Can everyone in a cycling group talk through their glasses?",
+    "seoDescription": "To check a group intercom claim, ask the seller to show how a second rider joins and replies. A solo audio demo leaves that question open.",
+    "authorName": "CoWin",
+    "publishedAt": new Date("2026-12-26T09:14:25+08:00"),
+    "updatedAt": new Date("2026-12-26T09:14:25+08:00"),
+    "id": "b1feac39-721a-5134-84a0-ab6ea2f34c2b",
+    "type": "news",
+    "imageUrl": "/images/editorial/sports-audio-glasses-team-intercom-check.webp",
+    "imageAlt": "Blue wraparound audio glasses beside a cycle helmet and phone",
+    "contentLocale": "en",
+    "body": "On December 25, AnTuTu reported that Esavvo’s Defy sports glasses were advertised with group intercom support for up to 32 people. That claim concerns the Defy model.\n\n## Who can answer back?\n\nA cycling club might want one leader to speak to a group. Another club might want any rider to start a conversation. Both requests can arrive at a shop under the heading of group audio.\n\nFor a demonstration, ask two people to join from separate devices while stationary. Have each person start a conversation in turn. Record whether they needed a phone call, an app account or a dedicated link between the devices.\n\n## What our product page confirms\n\nOur G200 Sport Audio Glasses have an open-ear design and Bluetooth 5.3. Those details alone do not establish support for a multi-rider intercom.\n\nIf the club needs direct group communication, put the number of simultaneous participants and the permitted phone setup on the enquiry. Ask for model-specific confirmation before ordering a set for the team.",
+    "seoKeywords": "sports audio glasses, G200, group intercom",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Check whether each rider can start a conversation.",
+      "Confirm phone and account requirements."
+    ],
+    "sources": [
+      {
+        "id": "f2631dde-adfe-5892-aa5e-023f2fc3ac76",
+        "articleId": "b1feac39-721a-5134-84a0-ab6ea2f34c2b",
+        "name": "AnTuTu",
+        "domain": "antutu.com",
+        "url": "https://antutu.com/doc/138984",
+        "title": "不带摄像头却配备64GB存储，这款智能眼镜能当MP3用 · 25 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-25"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-26T09:14:25+08:00")
+      }
+    ]
+  },
+  {
     "slug": "smart-glasses-playback-time-standby-demo",
     "title": "Will five hours of smart glasses playback last a working day?",
     "excerpt": "A playback figure tells you about one activity. To judge a working day, ask what the glasses do between listening sessions.",
