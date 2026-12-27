@@ -2,24 +2,24 @@ import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
     "slug": "sports-audio-glasses-helmet-fit-demo",
-    "title": "What changes when you try audio glasses with your helmet?",
-    "excerpt": "Try the same audio glasses at the mirror and with a cycling helmet. A strap can shift the speaker away from the ear.",
-    "seoTitle": "What changes when you try audio glasses with your helmet?",
-    "seoDescription": "Try the same audio glasses at the mirror and with a cycling helmet. A strap can shift the speaker away from the ear.",
+    "title": "Trying G200 audio glasses with a cycling helmet",
+    "excerpt": "Make room by the shop mirror for a helmet. A frame can feel fine until the customer puts on their usual helmet and a strap presses against one arm.",
+    "seoTitle": "Trying G200 audio glasses with a cycling helmet",
+    "seoDescription": "Make room by the shop mirror for a helmet. A frame can feel fine until the customer puts on their usual helmet and a strap presses against one arm.",
     "authorName": "CoWin",
     "publishedAt": new Date("2026-12-27T09:27:20+08:00"),
-    "updatedAt": new Date("2026-12-27T09:27:20+08:00"),
+    "updatedAt": new Date("2026-12-27T11:24:40+08:00"),
     "id": "8e37bd58-e2dd-5927-b25d-14d494837048",
     "type": "news",
     "imageUrl": "/images/editorial/sports-audio-glasses-helmet-fit-demo.webp",
     "imageAlt": "Dark sports audio glasses with a speaker opening in the temple beside a bicycle helmet",
     "contentLocale": "en",
-    "body": "A December 26 CCTV Finance report carried by CQNews described a fitting system that selects frames from hundreds of options using facial measurements. For a cycling customer, there is another variable the shop may never see.\n\n## A familiar pressure point\n\nSomeone who wears a helmet on every ride may find that a strap sits against the arm of the glasses. The customer might feel the pressure only after a few minutes. A face scan alone cannot tell the assistant where that strap rests.\n\nFor a shop demonstration of our open-ear G200 Sport Audio Glasses, ask the customer to bring the helmet they normally wear. Let them try the frame at the counter, then repeat the fitting with the helmet worn as usual.\n\n## Keep the listening test simple\n\nPlay the same short spoken passage at the same phone volume in both fittings. Ask whether the arms move or the words become harder to hear. A comment about sound may turn out to be a comment about where the frame sits.\n\nIf the frame interferes with the normal fit of the helmet, try another frame. Record the pairing on the trial sheet so a customer returning with the same helmet can pick up where they left off.",
+    "body": "A CCTV Finance report carried by CQNews on December 26 described a fitting system that selects frames from hundreds of options. For a bike shop, there’s one more thing to check that a face scan won’t show. Where does that particular helmet strap sit?\n\n## Play the same clip twice\n\nOur G200 Sport Audio Glasses put open-ear Bluetooth audio in a wraparound frame. Play a short voice clip at the counter. Have the customer try the same clip at the same volume with the helmet on as they normally wear it.\n\nAsk what moved. If the words sound less clear, look at where the arms sit in each fitting. If the frame interferes with the normal fit of the helmet, try another frame.\n\n## Putting a sample on the counter\n\nA sports shop can use the same short recording for every fitting. Leave room on the sample card for the customer’s helmet model and a note on comfort. That gives the next member of staff something useful to go on.\n\nWant to try a pair in your shop? Choose G200 Sport Audio Glasses and Resale on the quote form. Enter the quantity and destination country, then ask about sample pricing and lead time.",
     "seoKeywords": "sports audio glasses, G200, helmet fit",
     "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
     "keyTakeaways": [
-      "Try the glasses with the helmet you usually wear.",
-      "Repeat the same audio sample at the same volume."
+      "Let customers try the frame with their own helmet.",
+      "Select Resale for a shop sample enquiry."
     ],
     "sources": [
       {
