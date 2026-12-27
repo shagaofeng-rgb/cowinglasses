@@ -190,7 +190,7 @@
   font-weight: 800;
 }
 .paginationStep, .paginationDisabled { padding-inline: .6rem; }
-.paginationDisabled { color: var(--muted); opacity: .64; }
+.paginationDisabled { color: var(--muted); opacity: 1; }
 .paginationGap { border-color: transparent; }
 .paginationCurrent, .paginationStep:hover, .paginationPage:hover { border-color: var(--lime); background: var(--lime); color: #171b12; }
 .paginationStatus { flex: 1 1 100%; margin-block-start: .3rem; color: var(--muted); text-align: center; font-size: .74rem; }
@@ -510,4 +510,13 @@
 
 @media (max-width: 767px) {
   :global(body):has(.purchaseBar) .storeConsent[data-preferences-open] { inset-block-end: calc(76px + env(safe-area-inset-bottom)); }
+}
+
+/* The original GL12 photographs have a wide blank mat. Only enlarge these shots. */
+.productMainMedia img.tightFrame, .productCardMedia img.tightFrame { scale: 1.85; }
+@media (max-width: 767px) {
+  .productInfo[data-single] .productTitle { margin-top: .45rem; }
+  .productInfo[data-single] .productTagline { margin-block: .4rem; }
+  .productInfo[data-single] .productPrice { margin-top: .5rem; }
+  .productInfo a:global(.button-primary) { width: 100%; }
 }

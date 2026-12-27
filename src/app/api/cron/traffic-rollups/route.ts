@@ -1,3 +1,4 @@
+import { sendOperationsAlert } from "@/lib/commerce/quote-email";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { rebuildTrafficDailyRollups } from "@/lib/analytics/traffic";
@@ -14,6 +15,7 @@ export async function GET(request: NextRequest) {
     revalidateTag("traffic-analytics", "max");
     return NextResponse.json({ success: true, message: "Traffic rollups refreshed." });
   } catch (error) {
+    await sendOperationsAlert("流量汇总失败", "请在后台核对最新汇总时间和运行日志。");
     console.error("Traffic rollup failed", { cause: error instanceof Error ? error.name : "Unknown" });
     return NextResponse.json({ success: false }, { status: 500 });
   }

@@ -1,3 +1,4 @@
+import {orderPhotos} from "@/lib/product-photography";
 import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -94,14 +95,17 @@ function toStoreProduct(record: DatabaseProduct, skus: Array<typeof productSkus.
       skuId: sku.id,
       name: { ...fallbackColor?.name, en: selectedValue?.value ?? fallbackColor?.name.en ?? "Standard" },
       hex: selectedValue?.swatchValue ?? fallbackColor?.hex ?? "#202225",
-      images: skuMedia.length ? skuMedia : fallbackColor?.images ?? [],
+      images: orderPhotos(record.slug,skuMedia.length ? skuMedia : fallbackColor?.images ?? []),
       available: (availableQuantity ?? 0) > 0,
       availableQuantity,
       usdPrice: Number(sku.price),
       compareAtUsdPrice: sku.compareAtPrice === null ? undefined : Number(sku.compareAtPrice),
     };
   });
-  const primaryImage = mediaForRecord.find((item) => item.mediaType === "image")?.url ?? colors[0]?.images[0] ?? fallback?.heroImage ?? "/images/demo/product-pro-v2.png";
+  const spec=fallback?.specifications.filter(row=>/bluetooth version|music playing time|weight|charging time|frame material|lens type|playback|dimensions/i.test(row.label.en))
+    .slice(0,2).map(row=>row.label.en+" "+row.value.en).join(" · ");
+  const summary = [record.name,spec,colors.map(color=>color.name.en).join(", "),"Ask CoWin about stock and delivery."].filter(Boolean).join(" · ");
+  const primaryImage = colors.find(c=>c.skuId===firstSku?.id)?.images[0] ?? mediaForRecord.find((item) => item.mediaType === "image")?.url ?? colors[0]?.images[0] ?? fallback?.heroImage ?? "/images/demo/product-pro-v2.png";
   const detailImages = mediaForRecord.filter((item) => item.mediaType === "detail").map((item) => item.url);
 
   return {
@@ -113,6 +117,6 @@ function toStoreProduct(record: DatabaseProduct, skus: Array<typeof productSkus.
     detailImages: detailImages.length ? detailImages : fallback?.detailImages, technicalDiagram: mediaForRecord.find((item) => item.mediaType === "diagram")?.url ?? fallback?.technicalDiagram,
     camera: fallback?.camera, translationNote: fallback?.translationNote, prescriptionNote: fallback?.prescriptionNote,
     specifications: fallback?.specifications ?? [{ label: { en: "Product information" }, value: { en: "Configuration is confirmed by sales before payment." } }], inTheBox: fallback?.inTheBox ?? [{ en: "Final contents are confirmed by sales with your order request." }], compatibility: fallback?.compatibility ?? { en: "Contact sales to confirm configuration and compatibility." }, faq: fallback?.faq ?? [],
-    seo: { title: { en: record.seoTitle ?? fallback?.seo.title.en ?? `${record.name} | CoWin` }, description: { en: record.seoDescription ?? fallback?.seo.description.en ?? `${record.name}.` } },
+    seo: { title: { en: record.seoTitle ?? fallback?.seo.title.en ?? `${record.name} | CoWin` }, description: { en: !record.seoDescription || record.seoDescription.includes("Launch price in USD.") ? summary : record.seoDescription } },
   };
 }

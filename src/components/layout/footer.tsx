@@ -19,7 +19,7 @@ export function Footer({ locale }: { locale: Locale }) {
           </p>
           <p className="mt-8 max-w-md text-sm leading-7 text-zinc-300">{t.home.title}</p>
         </div>
-        <Link className="group flex min-h-20 items-center justify-between border-y border-white/20 py-5 text-2xl" href={`/${locale}/shop`}>
+        <Link prefetch={false} className="group flex min-h-20 items-center justify-between border-y border-white/20 py-5 text-2xl" href={`/${locale}/shop`}>
           {t.nav.shop}
           <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--lime)] text-black transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
             <ArrowUpRight size={20} className="rtl:-rotate-90" />
@@ -28,9 +28,9 @@ export function Footer({ locale }: { locale: Locale }) {
       </div>
       <div className="shell grid gap-10 border-t border-white/15 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="max-w-sm text-xs leading-6 text-zinc-400">
-          <Link href={`/${locale}`} className={styles.footerMark} dir="ltr">COWIN<span>.</span></Link>
+          <Link prefetch={false} href={`/${locale}`} className={styles.footerMark} dir="ltr">COWIN<span>.</span></Link>
           <p className="font-bold text-white">{businessDetails.legalName}</p>
-          <a className="mt-2 inline-flex items-start gap-1.5 underline underline-offset-4 hover:text-white" href={businessDetails.googleMapsUrl} target="_blank" rel="noreferrer" aria-label="Open registered address in Google Maps"><MapPin size={14} className="mt-1 shrink-0" aria-hidden="true" /><address className="not-italic">{businessDetails.registeredAddress}</address></a>
+          <a className="mt-2 inline-flex items-start gap-1.5 underline underline-offset-4 hover:text-white" href={businessDetails.googleMapsUrl} target="_blank" rel="noreferrer" title="Google Maps"><MapPin size={14} className="mt-1 shrink-0" aria-hidden="true" /><address className="not-italic">{businessDetails.registeredAddress}</address></a>
           <a className="mt-2 inline-block underline underline-offset-4 hover:text-white" href={`mailto:${businessDetails.supportEmail}`}>{businessDetails.supportEmail}</a>
           {businessDetails.whatsappNumber ? <a className="mt-2 flex w-fit items-center gap-1.5 underline underline-offset-4 hover:text-white" href={`https://wa.me/${businessDetails.whatsappNumber}`} target="_blank" rel="noreferrer" aria-label={`${t.nav.support} · WhatsApp`}><MessageCircle size={14} aria-hidden="true" /><span dir="ltr">+{businessDetails.whatsappNumber}</span></a> : null}
           <div><AnalyticsPreferences locale={locale} /></div>
@@ -62,7 +62,7 @@ function FooterGroup({
       <ul className="mt-5 grid gap-3">
         {links.map(([label, href]) => (
           <li key={href}>
-            <Link className="inline-flex items-center gap-1 text-sm text-zinc-200 hover:text-[var(--lime)]" href={`/${locale}${href}`}>
+            <Link prefetch={false} className="inline-flex items-center gap-1 text-sm text-zinc-200 hover:text-[var(--lime)]" href={`/${locale}${href}`}>
               {label}<ArrowUpRight size={13} className="rtl:-rotate-90" />
             </Link>
           </li>

@@ -31,23 +31,23 @@ export function Pagination({ locale, currentPage, totalPages, hrefForPage, label
   if (totalPages <= 1) return null;
   const t = copy[locale];
   return (
-    <nav className={styles.pagination} aria-label={`${label} pagination`}>
+    <nav className={styles.pagination} aria-label={`${label} · ${t.page}`}>
       {currentPage > 1 ? (
-        <Link href={hrefForPage(currentPage - 1)} className={styles.paginationStep}>{t.previous}</Link>
+        <Link prefetch={false} href={hrefForPage(currentPage - 1)} className={styles.paginationStep}>{t.previous}</Link>
       ) : <span className={styles.paginationDisabled}>{t.previous}</span>}
       <ol className={styles.paginationPages}>
         {pageRange(currentPage, totalPages).map((page, index) => page === 0 ? (
           <li key={`gap-${index}`} aria-hidden="true" className={styles.paginationGap}>…</li>
         ) : (
           <li key={page}>
-            <Link href={hrefForPage(page)} aria-current={page === currentPage ? "page" : undefined} className={page === currentPage ? styles.paginationCurrent : styles.paginationPage}>
+            <Link prefetch={false} href={hrefForPage(page)} aria-current={page === currentPage ? "page" : undefined} className={page === currentPage ? styles.paginationCurrent : styles.paginationPage}>
               <span className="sr-only">{t.page} </span>{page}
             </Link>
           </li>
         ))}
       </ol>
       {currentPage < totalPages ? (
-        <Link href={hrefForPage(currentPage + 1)} className={styles.paginationStep}>{t.next}</Link>
+        <Link prefetch={false} href={hrefForPage(currentPage + 1)} className={styles.paginationStep}>{t.next}</Link>
       ) : <span className={styles.paginationDisabled}>{t.next}</span>}
       <p className={styles.paginationStatus}>{t.page} {currentPage} {t.pageOf} {totalPages}</p>
     </nav>

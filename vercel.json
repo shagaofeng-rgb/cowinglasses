@@ -1,7 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
-    { "path": "/api/cron/google-search-console", "schedule": "0 1 * * 1" },
-    { "path": "/api/cron/traffic-rollups", "schedule": "20 2 * * *" }
+    {
+      "path": "/api/cron/google-search-console",
+      "schedule": "0 1 * * 1"
+    },
+    {
+      "path": "/api/cron/traffic-rollups",
+      "schedule": "20 2 * * *"
+    },
+    {
+      "path": "/api/cron/notifications",
+      "schedule": "40 3 * * *"
+    }
   ]
 }

@@ -1,4 +1,5 @@
 "use client";
+import { trackStorefrontEvent } from "@/components/analytics/storefront-tracker";
 
 import { useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
@@ -25,6 +26,7 @@ const fieldSets: Record<"support" | "warranty" | "newsletter", Field[]> = {
 };
 
 export function DemoForm({ locale, kind = "support" }: { locale: Locale; kind?: "support" | "warranty" | "newsletter" }) {
+  const requestKey = useRef<string | null>(null);
   const submitting = useRef(false);
   const [state, setState] = useState<"idle" | "submitting" | "sent" | "error">("idle");
   const [submissionId, setSubmissionId] = useState<string | null>(null);
@@ -42,19 +44,21 @@ export function DemoForm({ locale, kind = "support" }: { locale: Locale; kind?: 
     if (!form.checkValidity()) { form.reportValidity(); return; }
     submitting.current = true;
     setState("submitting");
+    requestKey.current ??= crypto.randomUUID();
     const values = Object.fromEntries(new FormData(form).entries());
     try {
-      const response = await fetch("/api/storefront/support", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, pagePath: window.location.pathname, ...values }) });
+      const response = await fetch("/api/storefront/support", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestKey: requestKey.current, kind, pagePath: window.location.pathname, ...values }) });
       if (!response.ok) throw new Error("request_failed");
       const body = await response.json() as { submissionId?: string };
       if (!body.submissionId) throw new Error("missing_reference");
       setSubmissionId(body.submissionId);
       setState("sent");
       form.reset();
+      trackStorefrontEvent("support_submitted",{kind,reference:body.submissionId});
     } catch { setState("error"); } finally { submitting.current = false; }
   }
 
-  return <form className="grid gap-4" onSubmit={submit} noValidate>
+  return <form className="grid gap-4" onChange={() => { if (!submitting.current) requestKey.current=null; }} onSubmit={submit} noValidate>
     <label className="sr-only" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" name="website" /></label>
     {fields.map((field) => <label className="grid gap-2 text-sm font-bold" key={field.name}>{labels[field.name]}
       {field.textarea

@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       await tx.insert(syncJobs).values({
         id: saved.id,
         type: quoteEmailJobType,
-        requestPayload: { trigger: "storefront", reference: saved.reference },
+        requestPayload: { trigger: "storefront", reference: saved.reference, version: 2 },
       });
       return { status: 201, reference: saved.reference, quoteId: saved.id };
     });

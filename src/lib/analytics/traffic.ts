@@ -2,11 +2,19 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { getDatabase } from "@/db/client";
-import { storeSettings, storefrontEvents, trafficDailyRollups, webSessions } from "@/db/schema";
+import { quoteRequests, storeSettings, storefrontEvents, trafficDailyRollups, webSessions } from "@/db/schema";
 import type { DateRange } from "@/lib/admin/date-range";
 
 type Summary = {
   pageViews: number;
+  qaSessions:number;
+  qaInquiries:number;
+  persistedInquiries:number;
+  persistedForms:number;
+  linkedInquiries:number;
+  quoteStarted:number;
+  quoteSubmitted:number;
+  formsSubmitted:number;
   sessions: number;
   visitors: number;
   productViews: number;
@@ -43,29 +51,47 @@ const loadSummary = unstable_cache(async (from: string, to: string): Promise<Sum
   const db = getDatabase();
   const start = new Date(from);
   const end = new Date(to);
-  const [eventMetrics, sessionMetrics, paths, countries, sources, devices] = await Promise.all([
+  const [eventMetrics, sessionMetrics, paths, countries, sources, devices, leads] = await Promise.all([
     db.select({
+      persistedForms: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'support_form' and ${storefrontEvents.metadata}->>'kind' in ('support','warranty') and coalesce(${storefrontEvents.metadata}->>'email','') not ilike '%@example.test')`,
+      quoteStarted: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'quote_started')`,
+      quoteSubmitted: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'quote_submitted')`,
+      formsSubmitted: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'support_submitted' and ${storefrontEvents.metadata}->>'kind' in ('support','warranty'))`,
       pageViews: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'page_view')`,
       productViews: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'product_view')`,
       carts: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'add_to_cart')`,
       checkouts: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'begin_checkout')`,
       orders: sql<string>`count(*) filter (where ${storefrontEvents.eventName} = 'order_created')`,
     }).from(storefrontEvents).where(and(gte(storefrontEvents.createdAt, start), lte(storefrontEvents.createdAt, end))),
-    db.select({ sessions: sql<string>`count(*)`, visitors: sql<string>`count(distinct ${webSessions.visitorId})` }).from(webSessions).where(and(gte(webSessions.startedAt, start), lte(webSessions.startedAt, end))),
+    db.select({ qaSessions:sql<string>`count(*) filter (where lower(${webSessions.source}) in ('cowin-qa','qa','release-qa'))`, sessions: sql<string>`count(*)`, visitors: sql<string>`count(distinct ${webSessions.visitorId})` }).from(webSessions).where(and(gte(webSessions.startedAt, start), lte(webSessions.startedAt, end))),
     db.select({ path: storefrontEvents.path, views: sql<string>`count(*)` }).from(storefrontEvents).where(and(gte(storefrontEvents.createdAt, start), lte(storefrontEvents.createdAt, end), sql`${storefrontEvents.eventName} = 'page_view'`)).groupBy(storefrontEvents.path).orderBy(desc(sql`count(*)`)).limit(20),
     db.select({ countryCode: webSessions.countryCode, countryName: webSessions.countryName, sessions: sql<string>`count(*)` }).from(webSessions).where(and(gte(webSessions.startedAt, start), lte(webSessions.startedAt, end))).groupBy(webSessions.countryCode, webSessions.countryName).orderBy(desc(sql`count(*)`)).limit(12),
     db.select({ source: webSessions.source, medium: webSessions.medium, sessions: sql<string>`count(*)`, visitors: sql<string>`count(distinct ${webSessions.visitorId})` }).from(webSessions).where(and(gte(webSessions.startedAt, start), lte(webSessions.startedAt, end))).groupBy(webSessions.source, webSessions.medium).orderBy(desc(sql`count(*)`)).limit(12),
     db.select({ deviceType: webSessions.deviceType, sessions: sql<string>`count(*)` }).from(webSessions).where(and(gte(webSessions.startedAt, start), lte(webSessions.startedAt, end))).groupBy(webSessions.deviceType).orderBy(desc(sql`count(*)`)).limit(6),
+    db.select({
+      qa:sql<string>`count(*) filter(where ${quoteRequests.email} ilike '%@example.test')`,
+      actual:sql<string>`count(*) filter(where ${quoteRequests.email} not ilike '%@example.test')`,
+      linked:sql<string>`count(*) filter(where ${quoteRequests.email} not ilike '%@example.test' and ${quoteRequests.reference} in
+        (select e.metadata->>'reference' from storefront_events e where e.event_name='quote_submitted' and e.visit_session_id is not null and e.created_at between ${from}::timestamptz and ${to}::timestamptz))`
+    }).from(quoteRequests).where(and(gte(quoteRequests.createdAt,start),lte(quoteRequests.createdAt,end)))
   ]);
   // Status metadata must never take down the operational dashboard. This also
   // lets an older production database continue serving live raw-event metrics
   // until its optional rollup table has been migrated.
   const [latestEvent, latestRollup, latestRollupRunAt] = await Promise.all([
-    db.select({ latestEventAt: sql<unknown>`max(${storefrontEvents.createdAt})` }).from(storefrontEvents).catch(() => []),
+    db.select({ latestEventAt: sql<unknown>`max(${storefrontEvents.createdAt})` }).from(storefrontEvents).where(sql`${storefrontEvents.visitSessionId} is not null`).catch(() => []),
     db.select({ latestRollupAt: sql<unknown>`max(${trafficDailyRollups.updatedAt})` }).from(trafficDailyRollups).catch(() => []),
     getTrafficRollupLastRun(),
   ]);
   return {
+    qaSessions:Number(sessionMetrics[0]?.qaSessions ?? 0),
+    persistedForms:Number(eventMetrics[0]?.persistedForms??0),
+    persistedInquiries:Number(leads[0]?.actual??0),
+    qaInquiries:Number(leads[0]?.qa??0),
+    linkedInquiries:Number(leads[0]?.linked??0),
+    quoteStarted: Number(eventMetrics[0]?.quoteStarted ?? 0),
+    quoteSubmitted: Number(eventMetrics[0]?.quoteSubmitted ?? 0),
+    formsSubmitted: Number(eventMetrics[0]?.formsSubmitted ?? 0),
     pageViews: Number(eventMetrics[0]?.pageViews ?? 0),
     productViews: Number(eventMetrics[0]?.productViews ?? 0),
     carts: Number(eventMetrics[0]?.carts ?? 0),
@@ -81,7 +107,7 @@ const loadSummary = unstable_cache(async (from: string, to: string): Promise<Sum
     latestRollupAt: asDate(latestRollup[0]?.latestRollupAt),
     latestRollupRunAt,
   };
-}, ["traffic-analytics-summary"], { revalidate: 60, tags: ["traffic-analytics"] });
+}, ["traffic-analytics-summary-v2"], { revalidate: 60, tags: ["traffic-analytics"] });
 
 export function getTrafficSummary(range: DateRange) {
   return loadSummary(range.from.toISOString(), range.to.toISOString());

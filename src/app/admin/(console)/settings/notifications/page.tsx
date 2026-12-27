@@ -15,7 +15,7 @@ export default async function NotificationSettingsPage() {
           {integration.configured ? "SMTP 已配置" : "等待 SMTP 配置"}
         </span>
         <h2 className="mt-4 text-xl font-bold">采购询价邮件</h2>
-        <p className="mt-3 text-sm text-black/65">新询价保存后，通知发送至 {businessDetails.supportEmail}。</p>
+        <p className="mt-3 text-sm text-black/65">新询价、联系和质保请求保存后，通知发送至 {businessDetails.supportEmail}。</p>
         <Link href="/admin/sync" className="mt-3 inline-block text-sm font-bold text-[#3e7230] underline">查看邮件任务回执</Link>
         {integration.missing.length > 0 && (
           <ul className="mt-6 grid gap-2 font-mono text-xs text-black/65" aria-label="待配置变量">

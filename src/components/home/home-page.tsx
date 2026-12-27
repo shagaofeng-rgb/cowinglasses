@@ -76,7 +76,7 @@ export function HomePage({ locale, products = fixtureProducts }: { locale: Local
                 <p><bdi>01 — {localize(g200.name, locale)}</bdi></p>
                 <strong dir="ltr">{formatUsd(g200.usdPrice)}</strong>
                 <span>{t.home.music} · <bdi>{musicTime}</bdi> · <bdi>{weight}</bdi></span>
-                <Link href={`/${locale}/products/${g200.slug}`} className={styles.heroCta}>
+                <Link prefetch={false} href={`/${locale}/products/${g200.slug}`} className={styles.heroCta}>
                   {copy.enter}<ArrowRight size={18} className="rtl:rotate-180" />
                 </Link>
               </div>
@@ -89,7 +89,7 @@ export function HomePage({ locale, products = fixtureProducts }: { locale: Local
             <ol className={styles.modelRail}>
               {featured.map((product, index) => (
                 <li key={product.id} className={index === 0 ? styles.activeModel : undefined}>
-                  <Link href={`/${locale}/products/${product.slug}`}>
+                  <Link prefetch={false} href={`/${locale}/products/${product.slug}`}>
                     <span>0{index + 1}</span>
                     <strong>{shortName(product)}</strong>
                   </Link>
@@ -101,7 +101,7 @@ export function HomePage({ locale, products = fixtureProducts }: { locale: Local
 
         <div className={styles.mobileCommerce}>
           <span dir="ltr">{shortName(g200)} · {formatUsd(g200.usdPrice)}</span>
-          <Link href={`/${locale}/products/${g200.slug}`}>{copy.enter}<ArrowRight size={17} className="rtl:rotate-180" /></Link>
+          <Link prefetch={false} href={`/${locale}/products/${g200.slug}`}>{copy.enter}<ArrowRight size={17} className="rtl:rotate-180" /></Link>
         </div>
       </section>
 
@@ -142,12 +142,12 @@ export function HomePage({ locale, products = fixtureProducts }: { locale: Local
           <p className={styles.sectionIndex}>03 / {copy.modelAxis}</p>
           <h2 id="frames-title">{copy.framesTitle}</h2>
           <p>{copy.framesCopy}</p>
-          <Link href={`/${locale}/shop`} className={styles.textLink}>{copy.shopAll}<ArrowUpRight size={18} /></Link>
+          <Link prefetch={false} href={`/${locale}/shop`} className={styles.textLink}>{copy.shopAll}<ArrowUpRight size={18} /></Link>
         </div>
         <div className={styles.frameRunway}>
           {featured.map((product, index) => (
             <article key={product.id} className={styles.frameEntry}>
-              <Link href={`/${locale}/products/${product.slug}`}>
+              <Link prefetch={false} href={`/${locale}/products/${product.slug}`}>
                 <div className={styles.frameIndex}>0{index + 1}</div>
                 <div className={styles.frameImageWrap}>
                   <Image
@@ -188,13 +188,13 @@ export function HomePage({ locale, products = fixtureProducts }: { locale: Local
           </div>
           <h2 id="connection-title">{t.home.appTitle}</h2>
           <p>{t.home.appCopy}</p>
-          <Link href={`/${locale}/app`} className={styles.darkCta}>{t.common.learnMore}<ArrowRight size={18} className="rtl:rotate-180" /></Link>
+          <Link prefetch={false} href={`/${locale}/app`} className={styles.darkCta}>{t.common.learnMore}<ArrowRight size={18} className="rtl:rotate-180" /></Link>
         </div>
         <div className={styles.lensPanel}>
           <div>
             <p className={styles.sectionIndex}>05 / {t.nav.lensGuide}</p>
             <h2>{t.home.lensTitle}</h2>
-            <Link href={`/${locale}/lens-guide`} className={styles.textLink}>{t.product.lensLink}<ArrowUpRight size={18} /></Link>
+            <Link prefetch={false} href={`/${locale}/lens-guide`} className={styles.textLink}>{t.product.lensLink}<ArrowUpRight size={18} /></Link>
           </div>
           <Image
             src="/images/products/g200-sport-audio-glasses/dimensions.webp"
@@ -253,7 +253,7 @@ function LensPortal({
 
   return (
     <article className={`${styles.portal} ${className}`}>
-      <Link href={`/${locale}/products/${product.slug}`} className={styles.portalSurface} aria-label={`${name}, ${formatUsd(product.usdPrice)}`}>
+      <Link prefetch={false} href={`/${locale}/products/${product.slug}`} className={styles.portalSurface}>
         <Image
           src={scene}
           alt=""
@@ -264,7 +264,8 @@ function LensPortal({
           sizes={priority ? "(max-width: 900px) 100vw, (max-width: 1536px) 56vw, 870px" : "(max-width: 900px) 92vw, (max-width: 1536px) 31vw, 480px"}
         />
         <span className={styles.lensTint} aria-hidden="true" />
-        <span className={styles.modelStamp} dir="ltr">{number}<b>{shortName(product)}</b></span>
+        <span className={styles.modelStamp} dir="ltr">{number} <b>{shortName(product)}</b></span>
+        <span className="sr-only"> · {name}, {formatUsd(product.usdPrice)}</span>
       </Link>
       {children}
     </article>
@@ -273,7 +274,7 @@ function LensPortal({
 
 function AxisLink({ number, label, href, active = false }: { number: string; label: string; href: string; active?: boolean }) {
   return (
-    <Link href={href} className={active ? styles.axisLinkActive : undefined}>
+    <Link prefetch={false} href={href} className={active ? styles.axisLinkActive : undefined}>
       <span>{number}</span>
       <strong>{label}</strong>
       <ArrowUpRight size={20} />

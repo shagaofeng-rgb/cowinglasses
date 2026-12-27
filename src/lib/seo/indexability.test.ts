@@ -92,3 +92,31 @@ test("editorial alternates only advertise locales with a complete article", () =
     languages: { en: "/en/news/model-guide", es: "/es/news/model-guide", "x-default": "/en/news/model-guide" },
   });
 });
+
+test("all active color sets keep unique gallery paths and complete angle sets", async()=>{
+  const {galleryImages}=await import("@/lib/gallery");
+  const {orderPhotos}=await import("@/lib/product-photography");
+  const {products: catalogue}=await import("@/data/fixtures/products");
+  for(const model of catalogue.filter(row=>!row.demo)){
+    const paths=galleryImages(model);
+    assert.ok(paths.every(Boolean));
+    assert.equal(new Set(paths).size,paths.length);
+    for(const sku of model.colors){
+      const ordered=orderPhotos(model.slug,sku.images);
+      assert.deepEqual(new Set(ordered),new Set(sku.images));
+      assert.equal(ordered.length,sku.images.length);
+    }
+  }
+});
+
+test("historical covers are attributed, independent and present",async()=>{
+  const {referencePhotos}=await import("@/data/editorial-media");
+  const {existsSync}=await import("node:fs");
+  const photos=Object.values(referencePhotos);
+  assert.equal(new Set(photos.map(p=>p.path)).size,photos.length);
+  for (const p of photos) {
+    assert.ok(existsSync("public"+p.path));
+    assert.ok(p.author && p.source.startsWith("https://") && p.license && p.licenseUrl);
+    assert.ok(!p.path.includes("/demo/"));
+  }
+});

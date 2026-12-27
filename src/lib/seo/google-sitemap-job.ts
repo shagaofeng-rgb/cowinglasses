@@ -1,4 +1,5 @@
 import "server-only";
+import {sendOperationsAlert} from "@/lib/commerce/quote-email";
 
 import { getDatabase, isDatabaseConfigured } from "@/db/client";
 import { syncJobs } from "@/db/schema";
@@ -30,5 +31,6 @@ export async function runGoogleSitemapJob(trigger: "cron" | "admin") {
       console.error("The Google Sitemap receipt could not be stored.", { trigger });
     }
   }
+  if (!job.ok && trigger==="cron") await sendOperationsAlert("Google Sitemap 提交异常", job.reason+"。请在后台数据同步中检查任务回执。");
   return job;
 }

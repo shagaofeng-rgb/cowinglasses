@@ -8,13 +8,15 @@ import {
   PackageOpen, Phone, Plus, Ruler, ShieldCheck, Smartphone, Sun, Truck, Undo2, X, ZoomIn,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { ColorSku, Feature, Product } from "@/types/product";
+import type { Feature, Product } from "@/types/product";
 import { localize, type Locale } from "@/lib/i18n";
 import { modelCode, sportModelSlug } from "@/lib/product-model";
 import { messages } from "@/messages";
 import { quoteHref, salesCopy } from "@/messages/sales";
 import { storefrontFeatureName, storefrontLabels } from "@/messages/storefront";
 import { formatUsdPrice, Price } from "@/components/commerce/price";
+import {colorLabel} from "@/messages/experience";
+import {compactShot} from "@/lib/product-photography";
 import { clampPage, Pagination } from "@/components/commerce/pagination";
 import { PanelLink } from "@/components/layout/storefront-ui";
 import { trackMetaPixel } from "@/components/analytics/meta-pixel";
@@ -25,13 +27,7 @@ import { productSectionLabel, productSectionsFor, type ProductSection } from "./
 import styles from "@/components/layout/storefront-design.module.css";
 
 const numbered = (number: number) => String(number).padStart(2, "0");
-const distinct = (images: string[]) => [...new Set(images.filter(Boolean))];
-
-function photosFor(product: Product, sku?: ColorSku) {
-  const images = sku?.images.length ? distinct(sku.images) : [product.heroImage];
-  const angle = product.slug === sportModelSlug ? images.find((image) => image.endsWith("/blue-mirror-lens-02.webp")) : undefined;
-  return angle ? [angle, ...images.filter((image) => image !== angle)] : images;
-}
+import {photosFor,galleryImages} from "@/lib/gallery";
 
 function specValue(product: Product, label: RegExp, locale: Locale) {
   const spec = product.specifications.find((row) => label.test(row.label.en));
@@ -114,22 +110,22 @@ export function ProductDetail({ product, locale, relatedProducts = [], section =
   }
 
   const tabs = <nav ref={sectionNav} className={styles.productSectionNav} aria-label={t.product.specs}>
-    {availableSections.map((item) => <Link key={item} href={item === "overview" ? path : `${path}/${item}`} aria-current={section === item ? "page" : undefined}>{productSectionLabel(locale, item)}</Link>)}
+    {availableSections.map((item) => <Link prefetch={false} key={item} href={item === "overview" ? path : `${path}/${item}`} aria-current={section === item ? "page" : undefined}>{productSectionLabel(locale, item)}</Link>)}
   </nav>;
 
   return (
     <div className={`${styles.page} ${styles.productPage}`} data-storefront-product={product.slug}>
       <div className={`shell ${styles.productShell}`}>
         <div className={styles.breadcrumb}>
-          <Link href={`/${locale}/shop`}>{t.nav.shop}</Link><ChevronRight size={13} className="rtl:rotate-180" aria-hidden="true" />
-          {section === "overview" ? <span>{name}</span> : <><Link href={path}>{name}</Link><ChevronRight size={13} className="rtl:rotate-180" aria-hidden="true" /><span>{title}</span></>}
+          <Link prefetch={false} href={`/${locale}/shop`}>{t.nav.shop}</Link><ChevronRight size={13} className="rtl:rotate-180" aria-hidden="true" />
+          {section === "overview" ? <span>{name}</span> : <><Link prefetch={false} href={path}>{name}</Link><ChevronRight size={13} className="rtl:rotate-180" aria-hidden="true" /><span>{title}</span></>}
         </div>
 
         {section === "overview" ? <>
           <section className={styles.productHero}>
             <div className={styles.productGallery}>
               <div className={styles.productMainMedia}>
-                <Image src={photos[photoIndex] ?? product.heroImage} alt={`${name}${sku ? ` · ${localize(sku.name, locale)}` : ""}`} fill loading={photoIndex === 0 ? "eager" : undefined} fetchPriority={photoIndex === 0 ? "high" : undefined} quality={90} sizes="(max-width: 767px) 94vw, (max-width: 1536px) 56vw, 790px" />
+                <Image className={compactShot(product.slug, photos[photoIndex]) ? styles.tightFrame : undefined} src={photos[photoIndex] ?? product.heroImage} alt={`${name}${sku ? ` · ${localize(sku.name, locale)}` : ""}`} fill loading={photoIndex === 0 ? "eager" : undefined} fetchPriority={photoIndex === 0 ? "high" : undefined} quality={90} sizes="(max-width: 767px) 94vw, (max-width: 1536px) 56vw, 790px" />
                 <div className={styles.mediaTop}><span>{numbered(photoIndex + 1)} / {numbered(photos.length)}</span><span dir="ltr">COWIN / {model}</span></div>
                 <div className={styles.mediaControls}>
                   <div>
@@ -145,11 +141,11 @@ export function ProductDetail({ product, locale, relatedProducts = [], section =
                 {photos.slice(0, 4).map((image, index) => <button key={image} type="button" onClick={() => setPhoto(index)} aria-label={`${ui.gallery} ${index + 1}`} aria-pressed={photoIndex === index}>
                   <Image src={image} alt="" fill quality={82} sizes="(max-width: 767px) 18vw, 11vw" />
                 </button>)}
-                {photos.length > 4 && <Link href={`${path}/gallery`} aria-label={ui.gallery}><Grid2X2 size={18} aria-hidden="true" />+{photos.length - 4}</Link>}
+                {photos.length > 4 && <Link prefetch={false} href={`${path}/gallery`} aria-label={`+${photos.length-4} · ${ui.gallery}`}><Grid2X2 size={18} aria-hidden="true" />+{photos.length - 4}</Link>}
               </div>}
             </div>
 
-            <div className={styles.productInfo}>
+            <div className={styles.productInfo} data-single={product.colors.length===1 || undefined}>
               <div className={styles.productEyebrow}>
                 <span className={styles.kicker}>{product.slug === sportModelSlug ? t.home.music : ui.catalogue}</span>
                 <span className={styles.dataBadge}>{ui.model} · {model}</span>
@@ -160,12 +156,7 @@ export function ProductDetail({ product, locale, relatedProducts = [], section =
               <p className={styles.productTagline}>{localize(product.tagline, locale)}</p>
               <div className={styles.productPrice}><Price usd={unitPrice} locale={locale} compareAt={compareAt} /></div>
               <p aria-live="polite" className="mt-2 text-sm font-semibold text-[var(--muted)]">{sku?.available ? sales.inStock : sales.pending}</p>
-              {facts.length > 0 && <dl className={styles.factRail}>
-                {facts.map(({ label, value, Icon }) => <div key={label}>
-                  <dt><Icon size={13} aria-hidden="true" />{label}</dt><dd>{value}</dd>
-                </div>)}
-              </dl>}
-              {sku && <fieldset className={styles.colorChoices}>
+              {sku && product.colors.length > 1 && <fieldset className={styles.colorChoices}>
                 <legend>{t.common.chooseColor} · {localize(sku.name, locale)}</legend>
                 <div>
                   {product.colors.map((color) => <button key={color.id} type="button" aria-pressed={color.id === sku.id} onClick={() => { setSelectedSku(color.id); setPhoto(0); setQuantity(1); }}>
@@ -185,15 +176,21 @@ export function ProductDetail({ product, locale, relatedProducts = [], section =
                 </div>
               </div>}
               <div className="mt-4">
-                <Link href={quote} className={sku?.available ? "button-secondary" : "button-primary"}>
+                <Link prefetch={false} href={quote} className={sku?.available ? "button-secondary" : "button-primary"}>
                   {sku?.available ? sales.business : sales.quote}<ArrowUpRight size={16} className="rtl:-rotate-90" aria-hidden="true" />
                 </Link>
               </div>
+              {sku && product.colors.length===1 && <p className="mt-3 text-sm text-[var(--muted)]">{colorLabel[locale]} · {localize(sku.name,locale)}</p>}
+              {facts.length > 0 && <dl className={styles.factRail}>
+                {facts.map(({ label, value, Icon }) => <div key={label}>
+                  <dt><Icon size={13} aria-hidden="true" />{label}</dt><dd>{value}</dd>
+                </div>)}
+              </dl>}
               <div className={styles.productNotices}>
-                {sku?.available && <Link href={`/${locale}/support/shipping-delivery`}><Truck size={15} />{t.product.dispatch}</Link>}
-                <Link href={`/${locale}/support/returns-refunds`}><Undo2 size={15} />{t.common.returns}</Link>
-                <Link href={`/${locale}/support/warranty`}><ShieldCheck size={15} />{t.common.warranty}</Link>
-                {sku?.available && checkout && <Link className={styles.textLink} href={checkout}>{t.common.checkout}<ArrowUpRight size={14} className="rtl:-rotate-90" /></Link>}
+                {sku?.available && <Link prefetch={false} href={`/${locale}/support/shipping-delivery`}><Truck size={15} />{t.product.dispatch}</Link>}
+                <Link prefetch={false} href={`/${locale}/support/returns-refunds`}><Undo2 size={15} />{t.common.returns}</Link>
+                <Link prefetch={false} href={`/${locale}/support/warranty`}><ShieldCheck size={15} />{t.common.warranty}</Link>
+                {sku?.available && checkout && <Link prefetch={false} className={styles.textLink} href={checkout}>{t.common.checkout}<ArrowUpRight size={14} className="rtl:-rotate-90" /></Link>}
               </div>
               <p className={styles.priceNote}>{t.product.tax}</p>
             </div>
@@ -205,15 +202,15 @@ export function ProductDetail({ product, locale, relatedProducts = [], section =
             <PanelLink href={`${path}/in-the-box`} icon={<PackageOpen size={22} />} title={t.product.box} />
           </section>
           {related.length > 0 && <section className={styles.relatedRail}>
-            <div className={styles.sectionHeading}><h2>{t.product.related}</h2><Link className={styles.textLink} href={`/${locale}/compare`}>{t.common.compare}<ArrowUpRight size={15} className="rtl:-rotate-90" /></Link></div>
+            <div className={styles.sectionHeading}><h2>{t.product.related}</h2><Link prefetch={false} className={styles.textLink} href={`/${locale}/compare`}>{t.common.compare}<ArrowUpRight size={15} className="rtl:-rotate-90" /></Link></div>
             <div className={styles.catalogGrid}>{related.map((item) => <ProductCard key={item.id} product={item} locale={locale} />)}</div>
           </section>}
         </> : <>
           <header className={styles.productCompactHeader}>
-            <Link href={path} className={styles.compactPhoto} aria-label={name}><Image src={photos[0] ?? product.heroImage} alt="" fill sizes="96px" /></Link>
+            <Link prefetch={false} href={path} className={styles.compactPhoto} aria-label={name}><Image src={photos[0] ?? product.heroImage} alt="" fill sizes="96px" /></Link>
             <div><p className={styles.kicker}>{ui.model} / {model}</p><h1>{name}</h1></div>
             <strong className={styles.compactPrice} dir="ltr">{formatUsdPrice(product.usdPrice)}</strong>
-            <Link className="button-primary" href={sku?.available ? path : quote}>{sku?.available ? t.common.shopNow : sales.quote}<ArrowUpRight size={16} className="rtl:-rotate-90" aria-hidden="true" /></Link>
+            <Link prefetch={false} className="button-primary" href={sku?.available ? path : quote}>{sku?.available ? t.common.shopNow : sales.quote}<ArrowUpRight size={16} className="rtl:-rotate-90" aria-hidden="true" /></Link>
           </header>
           {tabs}
           <section className={styles.productSectionPage}>
@@ -267,13 +264,13 @@ function ProductSectionContent({ product, locale, section, path, page, onZoom }:
         <div className={styles.productMainMedia}><Image src={hero} alt={name} fill sizes="(max-width: 767px) 94vw, 42vw" /></div>
         <div className={styles.infoBlock}><Ruler size={23} aria-hidden="true" /><h3>{ui.dimensions}</h3>
           <p>{specValue(product, /dimension|frame (size|width|length)|^size$/i, locale) ?? ui.notListed}</p>
-          {dimensions ? <button type="button" className="button-secondary" onClick={() => onZoom([dimensions], 0)}>{ui.originalDrawing}<ZoomIn size={16} /></button> : <Link className={styles.textLink} href={`/${locale}/support/contact`}>{t.support.contact}<ArrowUpRight size={15} className="rtl:-rotate-90" /></Link>}
+          {dimensions ? <button type="button" className="button-secondary" onClick={() => onZoom([dimensions], 0)}>{ui.originalDrawing}<ZoomIn size={16} /></button> : <Link prefetch={false} className={styles.textLink} href={`/${locale}/support/contact`}>{t.support.contact}<ArrowUpRight size={15} className="rtl:-rotate-90" /></Link>}
         </div>
       </div>
     </div>;
   }
   if (section === "gallery") {
-    const images = distinct([...product.colors.flatMap((color) => photosFor(product, color)), product.heroImage, ...(product.detailImages ?? [])]);
+    const images = galleryImages(product);
     const { currentPage, totalPages, start } = clampPage(page, images.length, 6);
     return <>
       <div className={styles.productGalleryPage}>{images.slice(start, start + 6).map((image, index) => (
@@ -291,7 +288,7 @@ function ProductSectionContent({ product, locale, section, path, page, onZoom }:
       const Icon = featureIcons[feature];
       return <div key={feature} className={styles.infoBlock}><Icon size={24} aria-hidden="true" /><h3>{storefrontFeatureName(locale, feature)}</h3></div>;
     })}</div>}
-    <Link className={styles.textLink} href={`${path}/specifications`}>{t.product.specs}<ArrowUpRight size={16} className="rtl:-rotate-90" /></Link>
+    <Link prefetch={false} className={styles.textLink} href={`${path}/specifications`}>{t.product.specs}<ArrowUpRight size={16} className="rtl:-rotate-90" /></Link>
   </>;
   if (section === "compatibility") return <div className={styles.quickLinks}>
     <PanelLink href={`/${locale}/app`} icon={<Bluetooth size={24} />} title={t.product.compatibility} description={localize(product.compatibility, locale)} />

@@ -1,3 +1,7 @@
+import Link from "next/link";
+import {getPublishedArticles} from "@/data/repositories/articles";
+import {productTopics} from "@/data/editorial-media";
+import {messages} from "@/messages";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product/product-detail";
@@ -32,6 +36,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   if (!isLocale(locale)) notFound();
   const [product, catalogue] = await Promise.all([getStoreProduct(slug), getStoreProducts()]);
   if (!product) notFound();
+  const reading=(await getPublishedArticles("news",locale)).filter(row=>productTopics[row.slug]?.includes(slug)).slice(0,2);
   const schemaLocale = getProductCanonicalLocale(product, locale);
   const url = new URL(`/${schemaLocale}/products/${slug}`, siteConfig.url).href;
   const buyableSku = product.colors.find((sku) => sku.available && (sku.usdPrice ?? product.usdPrice) > 0);
@@ -59,8 +64,14 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     },
   } : {
     "@context": "https://schema.org", "@type": "WebPage", ...facts, inLanguage: locale,
+    // Inquiry-only models have no sellable offer or verified customer reviews.
+    about: { "@type":"Thing", name:localize(product.name,locale), identifier:modelCode(product.slug), url },
+    keywords: product.specifications.slice(0,8).map(s=>localize(s.value,locale)).join(", "),
   };
 
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
-    <ProductDetail product={product} relatedProducts={catalogue} locale={locale} /></>;
+    <ProductDetail product={product} relatedProducts={catalogue.filter(p=>p.id!==product.id && !p.demo).slice(0,3)} locale={locale} />
+    {!!reading.length && <aside className="bg-[#0c1010] py-8 text-white"><div className="shell"><h2 className="text-lg font-semibold">{messages[locale].nav.news}</h2>
+      {reading.map(r=><Link prefetch={false} key={r.slug} href={`/${r.contentLocale}/news/${r.slug}`} className="block border-b border-white/20 py-4 text-sm hover:underline" lang={r.contentLocale}>{r.title}</Link>)}</div></aside>}
+    </>;
 }

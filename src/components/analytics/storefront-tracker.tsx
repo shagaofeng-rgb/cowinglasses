@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { analyticsConsentKey } from "@/lib/analytics/consent";
-type AnalyticsEventName = "page_view" | "product_view" | "add_to_cart" | "begin_checkout" | "order_created" | "engagement" | "scroll_depth";
+type AnalyticsEventName = "page_view" | "product_view" | "add_to_cart" | "begin_checkout" | "order_created" | "engagement" | "scroll_depth" | "quote_started" | "quote_submitted" | "support_submitted";
 type QueuedEvent = { eventId: string; eventName: AnalyticsEventName; sessionId: string; path: string; referrer?: string; source?: string; medium?: string; campaign?: string; utmContent?: string; utmTerm?: string; metadata: Record<string, unknown> };
 const SESSION_KEY = "cowin-analytics-session";
 const QUEUE_KEY = "cowin-analytics-queue";
@@ -64,12 +64,14 @@ export function hasAnalyticsConsent() { try { return typeof window !== "undefine
 export function getStorefrontSessionId() { try { return hasAnalyticsConsent() ? sessionId() : undefined; } catch { return undefined; } }
 export function trackStorefrontEvent(eventName: AnalyticsEventName, metadata: Record<string, unknown> = {}) {
   if (typeof window === "undefined" || !hasAnalyticsConsent()) return;
+  try {
   const currentSessionId = getStorefrontSessionId();
   if (!currentSessionId) return;
   const query = new URLSearchParams(window.location.search);
   const event: QueuedEvent = { eventId: crypto.randomUUID(), eventName, sessionId: currentSessionId, path: window.location.pathname, referrer: document.referrer || undefined, source: query.get("utm_source") ?? undefined, medium: query.get("utm_medium") ?? undefined, campaign: query.get("utm_campaign") ?? undefined, utmContent: query.get("utm_content") ?? undefined, utmTerm: query.get("utm_term") ?? undefined, metadata };
   saveQueue([...readQueue(), event]);
   void flushQueue();
+  } catch { /* Storage restrictions must never interrupt checkout or inquiry acknowledgements. */ }
 }
 export function StorefrontTracker() {
   const pathname = usePathname(); const searchParams = useSearchParams();

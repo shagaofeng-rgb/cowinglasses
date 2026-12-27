@@ -21,9 +21,10 @@ async function readServiceAccount(): Promise<ServiceAccount> {
     const inline = process.env.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_JSON;
     const file = process.env.GOOGLE_SEARCH_CONSOLE_SERVICE_ACCOUNT_FILE;
     const raw = inline || (file && process.env.VERCEL_ENV !== "production" ? await readFile(file, "utf8") : "");
-    const account = JSON.parse(raw) as Partial<ServiceAccount>;
+    const parsed = JSON.parse(raw.trim());
+    const account = (typeof parsed === "string" ? JSON.parse(parsed) : parsed) as Partial<ServiceAccount>;
     if (typeof account.client_email !== "string" || typeof account.private_key !== "string") throw new Error();
-    return { client_email: account.client_email, private_key: account.private_key };
+    return { client_email: account.client_email, private_key: account.private_key.replace(/\\n/g, "\n") };
   } catch {
     throw new GoogleSitemapError("credentials");
   }

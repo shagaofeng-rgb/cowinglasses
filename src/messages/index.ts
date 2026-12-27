@@ -27,7 +27,7 @@ const en = {
     account: "Account",
   },
   announcement:
-    "Global delivery · Dispatches within 3 business days · 30-day returns",
+    "Shipping to selected destinations · Dispatches within 3 business days · 30-day returns",
   common: {
     shopNow: "Shop now",
     learnMore: "Learn more",
@@ -39,7 +39,7 @@ const en = {
     estimated: "Estimated local price",
     finalUsd: "Final payment is charged in USD.",
     exchange:
-      "Exchange rates are refreshed daily and your card issuer may apply its own rate.",
+      "Based on a saved reference rate. Your card issuer may use a different rate.",
     lastUpdated: "Last updated",
     shipping: "Shipping",
     returns: "Returns",
@@ -201,7 +201,7 @@ const ar: Messages = {
     cart: "السلة",
     account: "الحساب",
   },
-  announcement: "شحن عالمي · إرسال خلال 3 أيام عمل · إرجاع خلال 30 يوماً",
+  announcement: "الشحن إلى وجهات محددة · إرسال خلال 3 أيام عمل · إرجاع خلال 30 يوماً",
   common: {
     ...en.common,
     searchPlaceholder: "ابحث عن الإطارات والميزات",
@@ -214,8 +214,9 @@ const ar: Messages = {
     addToCart: "أضف إلى السلة",
     added: "تمت الإضافة",
     estimated: "السعر المحلي التقديري",
+    lastUpdated: "آخر تحديث",
     finalUsd: "يتم تحصيل الدفعة النهائية بالدولار الأمريكي.",
-    exchange: "يتم تحديث أسعار الصرف يومياً وقد يطبق مصدر البطاقة سعراً خاصاً.",
+    exchange: "سعر مرجعي محفوظ. قد تطبق جهة إصدار البطاقة سعرًا مختلفًا.",
     chooseColor: "اختر اللون",
     quantity: "الكمية",
     remove: "إزالة",
@@ -298,7 +299,7 @@ const es: Messages = {
     account: "Cuenta",
   },
   announcement:
-    "Envío global · Despacho en 3 días hábiles · Devoluciones de 30 días",
+    "Envíos a destinos seleccionados · Despacho en 3 días hábiles · Devoluciones de 30 días",
   common: {
     ...en.common,
     searchPlaceholder: "Buscar monturas y funciones",
@@ -310,6 +311,8 @@ const es: Messages = {
     demo: "Disponible ahora",
     app: "App",
     estimated: "Precio local estimado",
+    lastUpdated: "Actualizado",
+    exchange: "Tipo de cambio de referencia guardado. Tu banco puede aplicar otro tipo.",
     finalUsd: "El pago final se cobra en USD.",
     draft: "Borrador - pendiente de revisión legal",
   },
@@ -390,7 +393,7 @@ const pt: Messages = {
     account: "Conta",
   },
   announcement:
-    "Entrega global · Envio em até 3 dias úteis · Devoluções em 30 dias",
+    "Entrega em destinos selecionados · Envio em até 3 dias úteis · Devoluções em 30 dias",
   common: {
     ...en.common,
     searchPlaceholder: "Buscar armações e recursos",
@@ -402,6 +405,8 @@ const pt: Messages = {
     demo: "Disponível agora",
     app: "App",
     estimated: "Preço local estimado",
+    lastUpdated: "Atualizado",
+    exchange: "Câmbio de referência registrado. Seu banco pode aplicar outra taxa.",
     finalUsd: "O pagamento final é cobrado em USD.",
     draft: "Rascunho - pendente de revisão jurídica",
   },
@@ -482,7 +487,7 @@ const ja: Messages = {
     cart: "カート",
     account: "アカウント",
   },
-  announcement: "世界配送 · 3営業日以内に発送 · 30日間返品",
+  announcement: "対象地域に配送 · 3営業日以内に発送 · 30日間返品",
   common: {
     ...en.common,
     searchPlaceholder: "フレームや機能を検索",
@@ -494,6 +499,8 @@ const ja: Messages = {
     demo: "販売中",
     app: "アプリ",
     estimated: "現地通貨の参考価格",
+    lastUpdated: "更新日",
+    exchange: "保存された参考レートです。カード会社の適用レートとは異なる場合があります。",
     finalUsd: "最終決済は米ドルで請求されます。",
     draft: "ドラフト - 法務レビュー待ち",
   },
@@ -571,7 +578,7 @@ const ko: Messages = {
     cart: "장바구니",
     account: "계정",
   },
-  announcement: "글로벌 배송 · 영업일 기준 3일 내 발송 · 30일 반품",
+  announcement: "일부 지역 배송 · 영업일 기준 3일 내 발송 · 30일 반품",
   common: {
     ...en.common,
     searchPlaceholder: "프레임 및 기능 검색",
@@ -583,6 +590,8 @@ const ko: Messages = {
     demo: "구매 가능",
     app: "앱",
     estimated: "현지 통화 예상 가격",
+    lastUpdated: "업데이트",
+    exchange: "저장된 참고 환율입니다. 카드사의 적용 환율은 다를 수 있습니다.",
     finalUsd: "최종 결제는 USD로 청구됩니다.",
     draft: "초안 - 법률 검토 대기 중",
   },

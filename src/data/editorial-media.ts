@@ -1,0 +1,91 @@
+type Photo = { path: string; title: string; author: string; license: string; licenseUrl: string; source: string };
+export const referencePhotos: Record<string, Photo> = {
+  "diy-asteroid-tracking-highlights-precise-imaging-trends-in-enthusiast-optics-5d9174a2": {
+    path: "/images/editorial/reference-5d9174a2.jpg",
+    title: "Bennu mosaic OSIRIS-REx",
+    author: "NASA/Goddard/University of Arizona",
+    license: "Public domain",
+    licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+    source: "https://commons.wikimedia.org/wiki/File%3ABennu_mosaic_OSIRIS-REx.jpg",
+  },
+  "meta-s-camera-free-smart-glasses-highlight-a-new-path-for-connected-wearables-eea9c32e": {
+    path: "/images/editorial/reference-eea9c32e.jpg",
+    title: "Eyeglasses on the table",
+    author: "Henry Söderlund",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    source:
+      "https://commons.wikimedia.org/wiki/File%3AEyesglasses_on_the_table_-_by_Henry_S%C3%B6derlund_%2853395740834%29.jpg",
+  },
+  "meta-connect-2026-preview-points-to-camera-free-smart-glasses-bdbd1dc5": {
+    path: "/images/editorial/reference-bdbd1dc5.jpg",
+    title: "Ray-Ban Meta Gen 1 smart glasses with charging case",
+    author: "CCadio",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    source: "https://commons.wikimedia.org/wiki/File%3ARay-Ban_Meta_Gen_1_smart_glasses_with_charging_case.jpg",
+  },
+  "camera-free-smart-glasses-report-highlights-a-quieter-path-for-wearable-ai-68b6e348": {
+    path: "/images/editorial/reference-68b6e348.jpg",
+    title: "Glasses on a bench",
+    author: "www.Pixel.la Free Stock Photos",
+    license: "CC0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    source: "https://commons.wikimedia.org/wiki/File%3AGlasses_on_a_bench.jpg",
+  },
+  "report-suggests-camera-free-smart-glasses-could-reshape-wearables-debate-974c30db": {
+    path: "/images/editorial/reference-974c30db.jpg",
+    title: "Spectacles 2",
+    author: "ProjectManhattan",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    source: "https://commons.wikimedia.org/wiki/File%3ASpectacles_2.jpg",
+  },
+};
+export const productTopics: Record<string, string[]> = {
+  "sports-audio-glasses-helmet-fit-demo": ["g200-sport-audio-glasses"],
+  "sports-audio-glasses-team-intercom-check": ["g200-sport-audio-glasses"],
+  "smart-glasses-playback-time-standby-demo": ["v03-pro"],
+  "sport-audio-glasses-phone-free-playback": ["g200-sport-audio-glasses"],
+  "smart-glasses-frame-weight-lenses": [
+    "gl1",
+    "gl6",
+    "gl7",
+    "gl8",
+    "gl12-8",
+    "gl12-9",
+    "gl15-1",
+    "gl15-2",
+    "gl16-3",
+    "g06-l",
+    "g06-t",
+    "v03-t5",
+    "v03-t6",
+    "v03-t8",
+  ],
+  "smart-glasses-ai-feature-country-account": ["g300"],
+  "open-ear-glasses-speech-cafe-test": ["g200-sport-audio-glasses"],
+  "smart-glasses-app-voice-reply": ["gl1"],
+  "smart-glasses-prescription-insert-questions": ["g300"],
+  "open-ear-glasses-fit-comparison": ["g200-sport-audio-glasses"],
+  "smart-glasses-audio-demo": ["g200-sport-audio-glasses"],
+  "diy-asteroid-tracking-highlights-precise-imaging-trends-in-enthusiast-optics-5d9174a2": [],
+  "meta-s-camera-free-smart-glasses-highlight-a-new-path-for-connected-wearables-eea9c32e": [
+    "g200-sport-audio-glasses",
+  ],
+  "meta-connect-2026-preview-points-to-camera-free-smart-glasses-bdbd1dc5": ["g200-sport-audio-glasses"],
+  "camera-free-smart-glasses-report-highlights-a-quieter-path-for-wearable-ai-68b6e348": [
+    "g200-sport-audio-glasses",
+  ],
+  "report-suggests-camera-free-smart-glasses-could-reshape-wearables-debate-974c30db": [
+    "g200-sport-audio-glasses",
+  ],
+};
+export const contextLabel = {
+  en: "Reference photograph",
+  ar: "صورة توضيحية",
+  es: "Fotografía de referencia",
+  pt: "Fotografia de referência",
+  ja: "参考写真",
+  ko: "참고 사진",
+};

@@ -27,6 +27,7 @@ export function Price({ usd, locale, compact = false, compareAt, tag }: {
         {tag && <span className={styles.dataBadge}>{tag}</span>}
       </div>
       {currency !== "USD" && <p className={styles.priceNote}>{t.estimated} · <bdi>{formatCurrency(convertFromUsd(usd, currency), currency)}</bdi></p>}
+      {compact && currency!=="USD" && <small className={styles.priceNote}>{t.lastUpdated} · <bdi>{rateUpdatedAt(currency)}</bdi> · {t.finalUsd}</small>}
       {!compact && <p className={styles.priceNote}>{t.finalUsd}{currency !== "USD" && <> {t.exchange} {t.lastUpdated} · <bdi>{rateUpdatedAt(currency)}</bdi></>}</p>}
     </div>
   );

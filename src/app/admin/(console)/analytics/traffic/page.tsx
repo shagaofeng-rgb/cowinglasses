@@ -13,12 +13,12 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
   await requirePermission("analytics.read");
   const range = getDateRange(await searchParams);
   const summary = await getTrafficSummary(range);
-  const metrics = [["页面浏览", summary.pageViews], ["访问会话", summary.sessions], ["匿名访客", summary.visitors], ["商品浏览", summary.productViews], ["加入购物车", summary.carts], ["开始结账", summary.checkouts], ["创建订单", summary.orders]];
+  const metrics = [["页面浏览", summary.pageViews], ["访问会话", summary.sessions], ["匿名访客", summary.visitors], ["商品浏览", summary.productViews], ["加入购物车", summary.carts], ["开始结账", summary.checkouts], ["创建订单", summary.orders], ["开始询价",summary.quoteStarted],["询价提交",summary.quoteSubmitted],["客服表单提交",summary.formsSubmitted]];
   return (
     <main className="mx-auto max-w-6xl px-5 py-7 sm:px-8 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="font-serif text-4xl font-bold">访问分析</h1>
-          <p className="mt-2 text-sm text-black/55">访客同意分析后才会计入统计。明细缓存每 60 秒刷新。</p>
+        <div><h1 className="font-serif text-4xl font-bold">访问分析</h1><p className="mt-2 max-w-3xl text-sm text-black/65">仅统计已同意分析的访问。此处按北京时间筛选原始事件，日汇总按会话开始日（UTC）归档。提交事件用于观察流程，业务数量以询价和客户表单为准。</p>
+          <p className="mt-2 text-sm text-black/55">明细缓存每 60 秒刷新。总会话含 {summary.qaSessions} 次已标记测试访问，流量统计不等同于服务器请求数。</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/analytics/visitors" className="rounded-xl bg-[#17231c] px-4 py-2.5 text-sm font-bold text-white">查看访客明细</Link>
@@ -34,6 +34,11 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
         <DateRangeFilter range={range}/>
         <button className="mt-3 rounded-xl bg-[#17231c] px-4 py-2.5 text-sm font-bold text-white">更新分析</button>
       </form>
+      <section className="my-4 rounded-2xl border border-black/10 bg-white p-5">
+        <h2 className="font-semibold">业务入库与访问对照</h2>
+        <p className="mt-2 text-sm">采购询价 {summary.persistedInquiries} 笔，其中 {summary.linkedInquiries} 笔有同期同编号的授权访问记录。联系和质保 {summary.persistedForms} 笔。</p>
+        <p className="mt-1 text-xs leading-5 text-black/70">以上入库数量不含订阅和 @example.test 记录，另有 {summary.qaInquiries} 笔测试询价。拒绝分析不影响提交。邮件接收需另查收件箱。</p>
+      </section>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map(([label, value]) => <article key={String(label)} className="rounded-2xl border border-black/10 bg-white p-5">
           <p className="text-sm text-black/55">{label}</p><p className="mt-3 text-3xl font-bold">{value}</p>

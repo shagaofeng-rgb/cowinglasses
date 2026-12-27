@@ -83,7 +83,7 @@ export function AdminShell({ children, permissions }: AdminShellProps) {
                 {group.items.map((item) => {
                   const active = isActive(pathname, item.href);
                   return <li key={item.href}>
-                    <Link aria-label={item.label} aria-current={active ? "page" : undefined} title={collapsed ? item.label : undefined} href={item.href} onClick={() => setMobileOpen(false)} className={`group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition ${active ? "bg-[#264436] text-white shadow-sm" : "text-white/72 hover:bg-white/8 hover:text-white"}`}>
+                    <Link prefetch={false} aria-label={item.label} aria-current={active ? "page" : undefined} title={collapsed ? item.label : undefined} href={item.href} onClick={() => setMobileOpen(false)} className={`group flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition ${active ? "bg-[#264436] text-white shadow-sm" : "text-white/72 hover:bg-white/8 hover:text-white"}`}>
                       <span className={`mr-3 h-2 w-2 shrink-0 rounded-full ${active ? "bg-[#b8e629]" : item.state === "setup" ? "bg-white/25" : "bg-white/55"}`} />
                       <span className={collapsed ? "truncate lg:sr-only" : "truncate"}>{item.label}</span>
                     </Link>

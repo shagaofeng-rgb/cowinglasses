@@ -1,4 +1,5 @@
-import { and, count, desc, eq, max } from "drizzle-orm";
+import { pendingMail, supportEmailJobType } from "@/lib/commerce/quote-email";
+import { count, desc, eq, max, sql } from "drizzle-orm";
 import Link from "next/link";
 import { PageSizeSelect } from "@/components/admin/page-size-select";
 import { TablePagination } from "@/components/admin/table-pagination";
@@ -29,15 +30,15 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
   const [catalogue, stock, order, payment, content, inquiry, rollup, rollupRun, google, waitingMail, jobs, total, permissions] = await Promise.all([
     db.select({ date: max(products.updatedAt) }).from(products),
     db.select({ date: max(inventoryLevels.updatedAt) }).from(inventoryLevels),
-    db.select({ date: max(orders.updatedAt) }).from(orders),
+    db.select({ date: max(orders.updatedAt), review:sql<number>`count(*) filter(where ${orders.status}='pending_payment' and ${orders.createdAt} < now() - interval '1 day')`.mapWith(Number) }).from(orders),
     db.select({ date: max(payments.updatedAt) }).from(payments),
     db.select({ date: max(contentArticles.updatedAt) }).from(contentArticles).where(eq(contentArticles.status, "published")),
     db.select({ date: max(quoteRequests.updatedAt) }).from(quoteRequests),
     db.select({ date: max(trafficDailyRollups.updatedAt) }).from(trafficDailyRollups),
     getTrafficRollupLastRun(),
     db.select().from(syncJobs).where(eq(syncJobs.type, googleSitemapJobType)).orderBy(desc(syncJobs.createdAt)).limit(1),
-    db.select({ value: count() }).from(syncJobs).where(and(eq(syncJobs.type, quoteEmailJobType), eq(syncJobs.status, "queued"))),
-    db.select().from(syncJobs).orderBy(desc(syncJobs.createdAt), desc(syncJobs.id)).limit(pageSize).offset(offset),
+    db.select({ value: count() }).from(syncJobs).where(pendingMail),
+    db.select({id:syncJobs.id,type:syncJobs.type,status:syncJobs.status,result:syncJobs.result,requestPayload:syncJobs.requestPayload,createdAt:syncJobs.createdAt,finishedAt:syncJobs.finishedAt,errorMessage:syncJobs.errorMessage,eligible:sql<boolean>`coalesce((${pendingMail}),false)`}).from(syncJobs).orderBy(desc(syncJobs.createdAt), desc(syncJobs.id)).limit(pageSize).offset(offset),
     db.select({ value: count() }).from(syncJobs),
     getAdminPermissionCodes(admin.id),
   ]);
@@ -61,6 +62,7 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
         <h2 className="font-bold">{tile.label}</h2><p className="mt-2 text-sm">{when(tile.date)}</p><p className="mt-1 text-xs text-black/60">{tile.source}</p>
       </Link>)}
     </section>
+    {order[0].review>0 && permissions.includes("orders.read") && <Link className="mt-4 block rounded-xl bg-amber-50 px-5 py-4 text-sm text-amber-950 underline" href="/admin/orders?queue=review">{order[0].review} 笔待付款超过 24 小时，请核对支付流水</Link>}
     <section className="mt-5 rounded-2xl border border-black/10 bg-white p-5">
       <h2 className="text-xl font-bold">Google Search Console</h2>
       <p className="mt-2 text-sm text-black/65">每周一 09:00（北京时间）提交站点地图。</p>
@@ -75,8 +77,9 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
       {googleConfigured && permissions.includes("settings.manage") && <SyncTaskForm action={submitSitemapNow} label="立即提交站点地图" />}
     </section>
     <section className="mt-5 rounded-2xl border border-black/10 bg-white p-5">
-      <h2 className="text-xl font-bold">采购询价邮件</h2>
-      <p className="mt-2 text-sm text-black/65">{waitingMail[0].value} 项待发送。{!smtp.configured && "SMTP 配置完成后可从这里发送待发邮件。"}</p>
+      <h2 className="text-xl font-bold">询价与客服邮件</h2>
+      <p className="mt-2 text-sm text-black/65">新请求保存后发送。仅连接失败或明确临时拒绝进入重试，最多尝试三次。SMTP 已接收仍需核对收件箱。旧版测试单不补发。</p>
+      <p className="mt-2 text-sm text-black/65">{waitingMail[0].value} 项待发送。{!smtp.configured && "缺少发信配置，请检查通知设置。"}</p>
       {smtp.configured && waitingMail[0].value > 0 && permissions.includes("settings.manage") &&
         <SyncTaskForm action={sendQueuedInquiries} label="发送待发邮件（每次最多 3 封）" />}
     </section>
@@ -90,15 +93,15 @@ export default async function SyncPage({ searchParams }: { searchParams: Promise
           <thead className="bg-[#f5f7f4]"><tr>{["类型 / 触发方式", "状态", "结束时间", "回执 / 异常"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
           <tbody>{jobs.length ? jobs.map((job) => <tr key={job.id} className="border-t border-black/10">
             <td>
-              {job.type === googleSitemapJobType ? "Google 站点地图" : job.type === quoteEmailJobType ? "采购询价邮件" : job.type}
+              {job.type === googleSitemapJobType ? "Google 站点地图" : job.type === quoteEmailJobType ? "采购询价邮件" : job.type === supportEmailJobType ? "客服通知" : job.type}
               <p className="text-xs text-black/65">
-                {job.type === quoteEmailJobType && typeof job.requestPayload?.reference === "string"
+                {(job.type === quoteEmailJobType || job.type === supportEmailJobType) && typeof job.requestPayload?.reference === "string"
                   ? job.requestPayload.reference
                   : job.requestPayload?.trigger === "cron" ? "每周计划" : job.requestPayload?.trigger === "admin" ? "后台操作" : "—"}
               </p>
             </td>
-            <td className="font-semibold">{job.result?.smtpAccepted === true ? "SMTP 已接收" : statusLabel[job.status]}</td><td>{when(job.finishedAt ?? job.createdAt)}</td>
-            <td>{job.errorMessage || (typeof job.result?.httpStatus === "number" ? `HTTP ${job.result.httpStatus}` : "—")}</td>
+            <td className="font-semibold">{job.result?.smtpAccepted === true ? "SMTP 已接收" : job.type===quoteEmailJobType && job.status==="queued" && !job.eligible ? "历史测试 · 已跳过" : statusLabel[job.status]}</td><td>{when(job.finishedAt ?? job.createdAt)}</td>
+            <td>{job.errorMessage || (typeof job.result?.messageId === "string" ? <code className="break-all text-xs">{job.result.messageId}</code> : null) || (typeof job.result?.httpStatus === "number" ? `HTTP ${job.result.httpStatus}` : "—")}</td>
           </tr>) : <tr><td colSpan={4} className="text-center text-black/60">任务执行后将显示结果。</td></tr>}</tbody>
         </table>
       </div>

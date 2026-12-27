@@ -25,6 +25,7 @@ type AccountOrder = {
   }[];
 };
 type AccountData = {
+  total:number; page:number;
   customer: {
     email: string | null;
     firstName: string | null;
@@ -165,13 +166,15 @@ const copy = {
 export function AccountPage({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const [data, setData] = useState<AccountData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedEndpoint, setLoadedEndpoint] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const endpoint="/api/storefront/account?page="+encodeURIComponent(searchParams.get("ordersPage")??"1");
+  const loading = loadedEndpoint !== endpoint;
   async function load() {
-    const response = await fetch("/api/storefront/account", {
+    const response = await fetch(endpoint, {
       cache: "no-store",
     });
     const result = (await response.json().catch(() => null)) as {
@@ -179,23 +182,26 @@ export function AccountPage({ locale }: { locale: Locale }) {
       data?: AccountData;
     } | null;
     setData(response.ok && result?.success ? (result.data ?? null) : null);
-    setLoading(false);
+    if (!response.ok || !result?.success) setError(t.unavailable);
+    setLoadedEndpoint(endpoint);
   }
   useEffect(() => {
     let active = true;
-    void fetch("/api/storefront/account", { cache: "no-store" })
+    void fetch(endpoint, { cache: "no-store" })
       .then(async (response) => ({ response, result: await response.json().catch(() => null) as { success?: boolean; data?: AccountData } | null }))
       .then(({ response, result }) => {
         if (!active) return;
         setData(response.ok && result?.success ? (result.data ?? null) : null);
-        setLoading(false);
+        setError(response.ok || response.status === 401 ? "" : t.unavailable);
+        setLoadedEndpoint(endpoint);
       })
-      .catch(() => { if (active) setLoading(false); });
+      .catch(() => { if (active) { setLoadedEndpoint(endpoint); setError(t.unavailable); setData(null); } });
     return () => { active = false; };
-  }, []);
+  }, [endpoint,t.unavailable]);
   async function login(formData: FormData) {
     setSubmitting(true);
     setError("");
+    try {
     const response = await fetch("/api/storefront/account/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -215,18 +221,21 @@ export function AccountPage({ locale }: { locale: Locale }) {
             ? t.invalid
             : t.unavailable,
       );
-      setSubmitting(false);
       return;
     }
     await load();
-    setSubmitting(false);
+    } catch { setError(t.unavailable); } finally { setSubmitting(false); }
   }
   async function logout() {
-    await fetch("/api/storefront/account/logout", { method: "POST" });
-    setData(null);
+    try {
+      const r=await fetch("/api/storefront/account/logout", { method: "POST" });
+      if (!r.ok) throw new Error("Sign out failed");
+      setData(null);
+      setError("");
+    } catch { setError(t.unavailable); }
   }
-  const orderPagination = clampPage(searchParams.get("ordersPage"), data?.orders.length ?? 0, 10);
-  const visibleOrders = data?.orders.slice(orderPagination.start, orderPagination.start + 10) ?? [];
+  const orderPagination = clampPage(data ? String(data.page) : searchParams.get("ordersPage"), data?.total ?? 0, 10);
+  const visibleOrders = data?.orders ?? [];
   const hrefForOrderPage = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
     if (page === 1) params.delete("ordersPage"); else params.set("ordersPage", String(page));
@@ -236,15 +245,16 @@ export function AccountPage({ locale }: { locale: Locale }) {
   return (
     <div className={`${styles.page} ${styles.accountPage}`}>
       <InteriorHead eyebrow={t.eyebrow} title={t.title} intro={t.intro}
-        aside={data && <button type="button" onClick={logout} className="button-secondary">{t.signOut}</button>} />
+        aside={data && !loading && <button type="button" onClick={logout} className="button-secondary">{t.signOut}</button>} />
       <section className={`shell min-h-[38dvh] ${styles.section} ${styles.formSurface}`}>
         {loading ? (
           <div
             className="h-40 animate-pulse bg-[var(--surface)]"
-            aria-label="Loading"
+            role="status" aria-busy="true" aria-label={t.orders}
           />
         ) : data ? (
           <section>
+            {error && <p role="alert">{error}</p>}
             <div className={`${styles.accountIdentity} p-5`}>
               <p className="font-black">
                 {[data.customer.firstName, data.customer.lastName]

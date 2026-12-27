@@ -1,3 +1,4 @@
+import {referencePhotos} from "@/data/editorial-media";
 import "server-only";
 import { industryEditions } from "./industryEditions";
 import { unstable_cache } from "next/cache";
@@ -89,13 +90,15 @@ type SummaryRow = Awaited<ReturnType<typeof loadIndex>>["entries"][number];
 type SummaryTranslation = Pick<Awaited<ReturnType<typeof loadIndex>>["translations"][number], "title" | "excerpt">;
 
 function toSummary(entry: SummaryRow, locale: Locale, localized?: SummaryTranslation): PublicArticleSummary {
+  const stock=entry.type==="news" && (!entry.imageUrl || entry.imageUrl.startsWith("/images/demo/"));
+  const cover = stock ? referencePhotos[entry.slug] : null;
   return {
     id: entry.id, type: entry.type, slug: entry.slug, title: localized?.title || entry.title,
-    excerpt: localized?.excerpt || entry.excerpt, imageUrl: entry.imageUrl,
-    imageAlt: entry.imageAlt, authorName: entry.authorName,
+    excerpt: localized?.excerpt || entry.excerpt, imageUrl: cover?.path ?? (stock ? null : entry.imageUrl),
+    imageAlt: cover?.title ?? entry.imageAlt, authorName: entry.authorName,
     // The persistent Next cache serializes dates to ISO strings.
     publishedAt: entry.publishedAt ? new Date(entry.publishedAt) : null,
-    updatedAt: new Date(entry.updatedAt), contentLocale: localized ? locale : "en",
+    updatedAt: new Date(Math.max(new Date(entry.updatedAt).valueOf(),cover ? Date.parse("2026-12-27T06:51:00Z") : 0)), contentLocale: localized ? locale : "en",
   };
 }
 
@@ -110,7 +113,7 @@ function summariesFromIndex(index: EditorialIndex, type: PublicArticleType, loca
 /** Shared public index: listing and sitemap reads never fetch article bodies. */
 export const getPublishedArticles = cache(async (type: PublicArticleType, locale: Locale = "en"): Promise<PublicArticleSummary[]> => {
   const index = await getIndex();
-  return index ? summariesFromIndex(index, type, locale) : [];
+  return index ? summariesFromIndex(index, type, locale) : type==="news" ? industryEditions : [];
 });
 
 /** Only known, published slugs can trigger a detail read; all languages share its cache entry. */
@@ -147,4 +150,21 @@ export async function getNewsFeedArticles() {
   const sources = new Map(index.feedSources.map((source) => [source.articleId, source]));
   return summariesFromIndex(index, "news", "en").slice(0, 50)
     .map((entry) => ({ ...entry, source: sources.get(entry.id) }));
+}
+
+/** Use the published index as the allow-list. Fetch body matches in one bounded query. */
+export async function editorialSearch(locale:Locale, query:string){
+  const q=query.trim().slice(0,120).toLocaleLowerCase(locale);
+  if(!q)return [];
+  const [news,blog]=await Promise.all([getPublishedArticles("news",locale),getPublishedArticles("blog",locale)]);
+  const bodySlugs=new Set(industryEditions.filter(a=>a.body?.toLocaleLowerCase(locale).includes(q)).map(a=>a.slug));
+  if(isDatabaseConfigured()) {
+    const rows=await getDatabase().select({slug:article.slug}).from(article)
+      .leftJoin(translation,and(eq(translation.articleId,article.id),eq(translation.locale,locale)))
+      .where(and(isPublicArticle(),sql`strpos(lower(coalesce(nullif(${translation.body},''), ${article.body},'')),${q})>0`))
+      .orderBy(desc(article.publishedAt)).limit(24);
+    rows.forEach(row=>bodySlugs.add(row.slug));
+  }
+  return [...news,...blog].filter(a=>bodySlugs.has(a.slug)||[a.title,a.excerpt,a.slug].join(" ").toLocaleLowerCase(locale).includes(q))
+    .map(a=>({title:a.title,href:`/${a.contentLocale}/${a.type}/${a.slug}`,lang:a.contentLocale,type:a.type==="news"?"news" as const:"blog" as const}));
 }

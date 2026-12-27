@@ -1,3 +1,6 @@
+import {collectionCopy} from "@/messages/experience";
+import {editorialSearch} from "@/data/repositories/articles";
+import {QuotePage} from "@/components/commerce/quote-page";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
@@ -50,9 +53,9 @@ export async function generateMetadata({ params, searchParams }: RouteProps): Pr
     cart: [t.cart.title, t.cart.delivery],
     checkout: [t.common.checkout, t.cart.checkoutNote],
   };
-  const [title, description] = entries[path] ??
-    (guide ? [guide.title, guide.intro] : collectionTitle ? [collectionTitle, `${collectionTitle} · ${t.shop.intro}`] : [siteConfig.name, siteConfig.description]);
   const collection = catalogueCollection(path);
+  const [title, description] = entries[path] ??
+    (guide ? [guide.title, guide.intro] : collectionTitle && collection ? [collectionTitle, collectionCopy[locale][collection]] : [siteConfig.name, siteConfig.description]);
   const catalogue = path === "shop" || collection
     ? getCatalogueLocation(`/${locale}/${path}`, await getStoreProducts(), locale, collection, await searchParams)
     : undefined;
@@ -61,8 +64,8 @@ export async function generateMetadata({ params, searchParams }: RouteProps): Pr
     (!collection || isCollectionIndexable(path, await getStoreProducts()));
 
   return {
-    title: { absolute: `${title} | ${siteConfig.name}` },
-    description,
+    title: { absolute: `${title}${pageSuffix ? " · "+pageSuffix.split("=")[1] : ""} | ${siteConfig.name}` },
+    description:description+(pageSuffix ? " · "+pageSuffix.split("=")[1] : ""),
     robots: indexable ? undefined : { index: false, follow: true },
     alternates: {
       canonical: `/${locale}/${path}${pageSuffix}`,
@@ -83,6 +86,9 @@ export default async function RoutedPage({ params, searchParams }: RouteProps) {
   const usesCatalogue = ["shop", "compare", "search", "cart", "checkout", "quote"].includes(path) || path.startsWith("collections/");
   // Display only. The order endpoint reads current SKU prices and inventory in its transaction.
   const products = usesCatalogue ? await getStoreProducts() : undefined;
+  if(path==="quote" && products) return <QuotePage locale={locale} products={products.map(({name,slug,demo,colors})=>({name,slug,demo,colors:colors.map(({id,name,skuId})=>({id,name,skuId}))}))} />;
+  const {q}=await searchParams;
+  const stories=path==="search" && typeof q==="string" ? await editorialSearch(locale,q) : [];
   const collection = catalogueCollection(path);
   if (products && (path === "shop" || path === "search" || collection)) {
     const { redirectTo } = getCatalogueLocation(`/${locale}/${path}`, products, locale, collection, await searchParams);
@@ -91,5 +97,7 @@ export default async function RoutedPage({ params, searchParams }: RouteProps) {
 
   const destinationLabels = path === "checkout" || path === "support/shipping-delivery" ? shippingDestinationLabels(locale) : undefined;
 
-  return <RoutePage locale={locale} segments={segments} products={products} destinationLabels={destinationLabels} />;
+  const list=path==="search"||path==="shop"||!!collection;
+  const clientProducts=list?products?.map(p=>({...p,colors:p.colors.map(c=>({...c,images:[]})),detailImages:[],specifications:[],inTheBox:[],faq:[]})):products;
+  return <RoutePage locale={locale} segments={segments} stories={stories} products={clientProducts} destinationLabels={destinationLabels} />;
 }

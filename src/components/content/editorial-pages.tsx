@@ -1,3 +1,5 @@
+import { contextLabel, productTopics, referencePhotos } from "@/data/editorial-media";
+import {modelCode} from "@/lib/product-model";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, BookOpen } from "lucide-react";
@@ -27,23 +29,24 @@ export function EditorialIndex({ locale, type, articles, currentPage = 1, totalP
     <InteriorHead eyebrow={ui.journal} title={title} intro={intro} />
     <section className={`shell ${styles.sectionTight}`}>
       <nav className={styles.editorialNav} aria-label={ui.journal}>
-        {(["news", "blog"] as const).map((tab) => <Link key={tab} href={`/${locale}/${tab}`} aria-current={tab === type ? "page" : undefined}>{t.nav[tab]}</Link>)}
+        {(["news", "blog"] as const).map((tab) => <Link prefetch={false} key={tab} href={`/${locale}/${tab}`} aria-current={tab === type ? "page" : undefined}>{t.nav[tab]}</Link>)}
       </nav>
       {articles.length ? <>
         <div className={styles.editorialGrid}>
           {articles.map((article, index) => {
             const featured = index === 0 && currentPage === 1;
-            const href = `/${locale}/${type}/${article.slug}`;
+            const href = `/${article.contentLocale}/${type}/${article.slug}`;
             return <article key={article.id} className={`${styles.editorialCard} ${featured ? styles.editorialFeatured : ""}`}>
               {article.imageUrl
-                ? <Link href={href} aria-label={article.title} className={styles.editorialImage}><Image src={article.imageUrl} alt="" fill sizes={featured ? "(max-width: 767px) 93vw, 50vw" : "(max-width: 767px) 25vw, 160px"} /></Link>
+                ? <Link prefetch={false} href={href} aria-label={article.title} className={styles.editorialImage}><Image src={article.imageUrl} alt="" fill sizes={featured ? "(max-width: 767px) 93vw, 50vw" : "(max-width: 767px) 25vw, 160px"} /></Link>
                 : <div className={styles.editorialPlaceholder} aria-hidden="true"><BookOpen size={featured ? 54 : 22} strokeWidth={1.35} /></div>}
               <div className={styles.editorialCardBody}>
                 <span className={styles.kicker}>{featured ? ui.featured : t.nav[type]}</span>
                 <p><ArticleDate article={article} locale={locale} /></p>
-                <h2><Link href={href}>{article.title}</Link></h2>
+                {type==="news" && referencePhotos[article.slug]?.path===article.imageUrl && <small><a className="underline" href={referencePhotos[article.slug].source} rel="noreferrer" target="_blank">{referencePhotos[article.slug].author}</a> · <a className="underline" href={referencePhotos[article.slug].licenseUrl}>{referencePhotos[article.slug].license}</a></small>}
+                <h2><Link prefetch={false} href={href}>{article.title}</Link></h2>
                 {featured && article.excerpt && <p>{article.excerpt}</p>}
-                <Link className={styles.textLink} href={href}>{t.editorial.readArticle}<ArrowUpRight size={15} className="rtl:-rotate-90" aria-hidden="true" /></Link>
+                <Link prefetch={false} className={styles.textLink} href={href}>{t.editorial.readArticle}<ArrowUpRight size={15} className="rtl:-rotate-90" aria-hidden="true" /></Link>
               </div>
             </article>;
           })}
@@ -51,7 +54,7 @@ export function EditorialIndex({ locale, type, articles, currentPage = 1, totalP
         <Pagination locale={locale} currentPage={currentPage} totalPages={totalPages} hrefForPage={(page) => `/${locale}/${type}${page === 1 ? "" : `?page=${page}`}`} label={t.nav[type]} />
       </> : <div className={styles.emptyState}>
         <BookOpen size={34} aria-hidden="true" /><p>{t.editorial.empty}</p>
-        <Link className="button-secondary" href={`/${locale}/shop`}>{t.common.continueShopping}</Link>
+        <Link prefetch={false} className="button-secondary" href={`/${locale}/shop`}>{t.common.continueShopping}</Link>
       </div>}
     </section>
   </div>;
@@ -60,6 +63,7 @@ export function EditorialIndex({ locale, type, articles, currentPage = 1, totalP
 export function EditorialArticle({ locale, type, article }: { locale: Locale; type: PublicArticleType; article: PublicArticle }) {
   const t = messages[locale];
   const ui = storefrontLabels(locale);
+  const photo=type==="news" && referencePhotos[article.slug]?.path===article.imageUrl ? referencePhotos[article.slug] : null;
   const labels = { ...t.editorial, ...editorialArticleLabels[locale] };
   const blocks = (article.body || article.excerpt || "").split(/\n{2,}/).map((block) => block.trim()).filter(Boolean);
   const headings = blocks.flatMap((block, index) => /^#{2,3} /.test(block) ? [{ id: `article-${index}`, title: block.replace(/^#{2,3} /, "") }] : []);
@@ -67,14 +71,14 @@ export function EditorialArticle({ locale, type, article }: { locale: Locale; ty
   return <article className={styles.page}>
     <header className={`shell ${styles.articleHeader}`}>
       <div>
-        <Link className={styles.textLink} href={`/${locale}/${type}`}><ArrowLeft size={16} className="rtl:rotate-180" aria-hidden="true" />{type === "news" ? labels.backToNews : labels.backToBlog}</Link>
+        <Link prefetch={false} className={styles.textLink} href={`/${locale}/${type}`}><ArrowLeft size={16} className="rtl:rotate-180" aria-hidden="true" />{type === "news" ? labels.backToNews : labels.backToBlog}</Link>
         <p className={`mt-4 ${styles.kicker}`}>{ui.journal} / {t.nav[type]}</p>
         <h1 className={styles.pageHeroTitle}>{article.title}</h1>
         {article.excerpt && <p className={styles.pageHeroIntro}>{article.excerpt}</p>}
       </div>
       {article.imageUrl && <figure>
         <div className={styles.editorialImage}><Image src={article.imageUrl} alt={article.imageAlt || article.title} fill sizes="(max-width: 767px) 93vw, 46vw" priority /></div>
-        {article.imageAlt && <figcaption className="mt-2 text-xs text-[var(--muted)]">{article.imageAlt}</figcaption>}
+        {photo ? <figcaption className="mt-2 text-xs text-[var(--muted)]">{contextLabel[locale]} · <a className="underline" href={photo.source} target="_blank" rel="noreferrer">{photo.title} · {photo.author}</a> · <a className="underline" href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a></figcaption> : article.imageAlt && <figcaption className="mt-2 text-xs text-[var(--muted)]">{article.imageAlt}</figcaption>}
       </figure>}
     </header>
     <div className={`shell ${styles.editorialArticle}`}>
@@ -100,7 +104,7 @@ export function EditorialArticle({ locale, type, article }: { locale: Locale; ty
           if (lines.every((line) => /^[-*]\s+/.test(line))) return <ul key={id}>{lines.map((line, lineIndex) => <li key={lineIndex}>{line.replace(/^[-*]\s+/, "")}</li>)}</ul>;
           return <p key={id}>{lines.join(" ")}</p>;
         })}
-        {article.slug === "smart-glasses-prescription-insert-questions" && <Link href="/en/products/g300">Explore G300 Smart Glasses</Link>}{article.slug === "smart-glasses-app-voice-reply" && <Link href="/en/products/gl1">Explore GL1 Smart Glasses</Link>}{article.slug === "open-ear-glasses-speech-cafe-test" && <Link href="/en/products/g200-sport-audio-glasses">Explore G200 Sport Audio Glasses</Link>}{article.slug === "smart-glasses-ai-feature-country-account" && <Link href="/en/products/g300">Explore G300 Smart Glasses</Link>}{article.slug === "smart-glasses-frame-weight-lenses" && <Link href="/en/products/gl1">Explore GL1 Smart Glasses</Link>}{article.slug === "sport-audio-glasses-phone-free-playback" && <Link href="/en/products/g200-sport-audio-glasses">Explore G200 Sport Audio Glasses</Link>}{article.slug === "smart-glasses-playback-time-standby-demo" && <Link href="/en/products/v03-pro">Explore V03 Pro Smart Glasses</Link>}{article.slug === "sports-audio-glasses-team-intercom-check" && <Link href="/en/products/g200-sport-audio-glasses">Explore G200 Sport Audio Glasses</Link>}{article.slug === "sports-audio-glasses-helmet-fit-demo" && <Link href="/en/products/g200-sport-audio-glasses">Explore G200 Sport Audio Glasses</Link>}{article.slug === "sports-audio-glasses-helmet-fit-demo" && <a style={{display:"inline-flex",alignItems:"center",justifyContent:"center",maxWidth:"100%",minHeight:44,margin:"14px 0",padding:"10px 16px",borderRadius:6,background:"#104866",color:"#fff",fontWeight:600,lineHeight:1.45,textAlign:"center",whiteSpace:"normal",textDecoration:"none"}} href={"/en/quote"}>{"Ask about G200 samples for resale"}</a>}{["smart-glasses-audio-demo", "open-ear-glasses-fit-comparison"].includes(article.slug) && <Link href="/en/products/g200-sport-audio-glasses">Explore G200 Sport Audio Glasses</Link>}
+        {type==="news" && productTopics[article.slug]?.slice(0,2).map(slug=><Link prefetch={false} key={slug} href={`/${locale}/products/${slug}`}>{ui.view} · {modelCode(slug)}</Link>)}
         {sources.length > 0 && <section id="article-sources" className="border-t border-[var(--line)] pt-5" aria-labelledby="article-sources-title">
           <h2 id="article-sources-title">{labels.originalSource}</h2>
           <ul className="mt-3 grid gap-2">{sources.map((source) => <li key={source.id}>

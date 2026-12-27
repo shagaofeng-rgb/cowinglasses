@@ -36,7 +36,7 @@ export function PanelLink({ href, icon, title, description }: {
   title: string;
   description?: string;
 }) {
-  return <Link href={href} className={styles.supportLink}>
+  return <Link prefetch={false} href={href} className={styles.supportLink}>
     <span className={styles.panelIcon} aria-hidden="true">{icon}</span>
     <h2>{title}</h2>
     {description && <p>{description}</p>}

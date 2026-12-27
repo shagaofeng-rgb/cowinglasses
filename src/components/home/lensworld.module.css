@@ -642,3 +642,5 @@
   .axisProduct:hover .axisImage,
   .frameEntry:hover .frameImage { transform: none; }
 }
+
+.newsletterSection .sectionIndex { color: #173b47; }
