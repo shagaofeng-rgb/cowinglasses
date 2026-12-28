@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "smart-glasses-translation-demo-checklist",
+    "title": "How to check a smart glasses translation demo before you buy samples",
+    "excerpt": "A visitor asks to hear a phrase in another language. The salesperson plays a translated clip from a phone. What has the customer actually tested?",
+    "seoTitle": "How to check a smart glasses translation demo before you buy samples",
+    "seoDescription": "A visitor asks to hear a phrase in another language. The salesperson plays a translated clip from a phone. What has the customer actually tested?",
+    "authorName": "COWIN GLASSES",
+    "publishedAt": new Date("2026-12-28T09:22:59+08:00"),
+    "updatedAt": new Date("2026-12-28T09:22:59+08:00"),
+    "id": "dc93c5ad-d913-5433-a817-7d78e49b022e",
+    "type": "news",
+    "imageUrl": "/images/editorial/smart-glasses-translation-demo-checklist.webp",
+    "imageAlt": "Clear-lens smart glasses, a phone and a case on an optical shop counter",
+    "contentLocale": "en",
+    "body": "A CCTV Finance report carried by Dazhong Network on December 26 described an overseas visitor in Shenzhen hearing Chinese poetry translated into English through glasses. Try repeating that demonstration in your shop with a sentence the customer chooses.\n\n## What the sample needs to show\n\nFor shoppers comparing eyewear for audio playback, our V03-T5 Smart Glasses list Bluetooth 5.3 and about seven hours of playback. The catalogue offers blue-light and sunglasses options. Those details help a shop choose a sample for listening and fit.\n\nA live translation enquiry needs a separate check. Confirm the language pair, phone, app and network requirements for the exact model under consideration. If the supplier can’t demonstrate the requested combination, leave translation off the shelf card.\n\n## Let the customer pick the sentence\n\nFor a translation demonstration, use an unfamiliar phrase and have the other speaker reply. Note where the words are picked up and where the listener hears or reads the result. Keep a phone-only playback test on a separate line.\n\nFor audio samples, select V03-T5 and Resale on the quote form. If translation is the deciding feature, choose Help me choose a model and list the two languages and phone system before ordering.",
+    "seoKeywords": "smart glasses translation test, V03-T5, audio playback",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Demonstrate a live exchange separately from audio playback.",
+      "Check which app and languages the sample supports."
+    ],
+    "sources": [
+      {
+        "id": "3a0221fb-4e66-5aad-a5e7-0791b0cc6d6b",
+        "articleId": "dc93c5ad-d913-5433-a817-7d78e49b022e",
+        "name": "CCTV Finance via Dazhong Network",
+        "domain": "www.dzwww.com",
+        "url": "https://www.dzwww.com/news/yw/202612/t20261226_18423105.htm",
+        "title": "AI眼镜年底密集上新 价格打下来了_推荐_大众网 · 26 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-26"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-28T09:22:59+08:00")
+      }
+    ]
+  },
+  {
     "slug": "sports-audio-glasses-helmet-fit-demo",
     "title": "Trying G200 audio glasses with a cycling helmet",
     "excerpt": "Make room by the shop mirror for a helmet. A frame can feel fine until the customer puts on their usual helmet and a strap presses against one arm.",

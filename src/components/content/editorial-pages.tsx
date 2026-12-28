@@ -104,6 +104,7 @@ export function EditorialArticle({ locale, type, article }: { locale: Locale; ty
           if (lines.every((line) => /^[-*]\s+/.test(line))) return <ul key={id}>{lines.map((line, lineIndex) => <li key={lineIndex}>{line.replace(/^[-*]\s+/, "")}</li>)}</ul>;
           return <p key={id}>{lines.join(" ")}</p>;
         })}
+        {article.slug === "smart-glasses-translation-demo-checklist" && <><p><Link href="/en/products/v03-t5">View the V03-T5 Smart Glasses</Link></p><a style={{display:"inline-flex",alignItems:"center",justifyContent:"center",maxWidth:"100%",minHeight:44,margin:"14px 0",padding:"10px 16px",borderRadius:6,background:"#104866",color:"#fff",fontWeight:600,lineHeight:1.45,textAlign:"center",whiteSpace:"normal",textDecoration:"none"}} href={"/en/quote"}>{"Enquire about resale samples"}</a></>}
         {type==="news" && productTopics[article.slug]?.slice(0,2).map(slug=><Link prefetch={false} key={slug} href={`/${locale}/products/${slug}`}>{ui.view} · {modelCode(slug)}</Link>)}
         {sources.length > 0 && <section id="article-sources" className="border-t border-[var(--line)] pt-5" aria-labelledby="article-sources-title">
           <h2 id="article-sources-title">{labels.originalSource}</h2>
