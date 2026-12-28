@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { mainNavigation, secondaryNavigation } from "@/config/navigation";
 import { currencies } from "@/config/currencies";
 import { localeMeta, locales, pathFor, type Locale } from "@/lib/i18n";
@@ -23,7 +23,16 @@ function HeaderContent({ locale, pathname }: { locale: Locale; pathname: string 
   const [moreOpen, setMoreOpen] = useState(false);
   const moreTrigger = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDivElement>(null);
-  const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const mobileMenu = useRef<HTMLDetailsElement | null>(null);
+  const mobileTrigger = useRef<HTMLElement>(null);
+  // A tap can open the native disclosure before React has loaded.
+  const attachMenu = useCallback((menu: HTMLDetailsElement | null) => {
+    mobileMenu.current = menu;
+    if (menu?.open) setOpen(true);
+  }, []);
+  function closeMobile() {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const openedByHover = useRef(false);
   const { lines, currency, setCurrency } = useCart();
@@ -37,6 +46,7 @@ function HeaderContent({ locale, pathname }: { locale: Locale; pathname: string 
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
+      if (!mobileMenu.current?.contains(event.target as Node)) closeMobile();
       if (!moreMenuRef.current?.contains(event.target as Node)) {
         openedByHover.current = false;
         setMoreOpen(false);
@@ -48,7 +58,7 @@ function HeaderContent({ locale, pathname }: { locale: Locale; pathname: string 
       else if (moreOpen && moreMenuRef.current?.contains(document.activeElement)) moreTrigger.current?.focus({ preventScroll: true });
       openedByHover.current = false;
       setMoreOpen(false);
-      setOpen(false);
+      closeMobile();
     }
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -58,27 +68,35 @@ function HeaderContent({ locale, pathname }: { locale: Locale; pathname: string 
     };
   }, [moreOpen, open]);
 
-  useEffect(() => {
-    if (!open) return;
+  useLayoutEffect(() => {
+    const panel = drawer.current;
+    if (!open || !panel) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const viewport = window.visualViewport;
     const fit = () => {
-      const panel = drawer.current;
-      if (!panel) return;
       const available = (viewport?.height ?? window.innerHeight) - panel.getBoundingClientRect().top;
       panel.style.maxHeight = Math.max(0,Math.floor(available)) + "px";
     };
     fit();
     const observer = new ResizeObserver(fit);
-    if (drawer.current?.previousElementSibling) observer.observe(drawer.current.previousElementSibling);
-    if (drawer.current?.parentElement?.previousElementSibling) observer.observe(drawer.current.parentElement.previousElementSibling);
+    const header = mobileMenu.current?.closest("header");
+    if (header) observer.observe(header);
+    if (header?.previousElementSibling) observer.observe(header.previousElementSibling);
     window.addEventListener("resize", fit);
     viewport?.addEventListener("resize", fit);
     const wide = window.matchMedia("(min-width: 1024px)");
-    const onResize = () => { if (wide.matches) setOpen(false); };
+    const onResize = () => { if (wide.matches) closeMobile(); };
     wide.addEventListener("change", onResize);
-    return () => { observer.disconnect(); window.removeEventListener("resize",fit); viewport?.removeEventListener("resize",fit); document.body.style.overflow = previous; wide.removeEventListener("change", onResize); };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+      viewport?.removeEventListener("resize", fit);
+      wide.removeEventListener("change", onResize);
+      document.body.style.overflow = previous;
+      // The native drawer remains mounted between portrait and landscape opens.
+      panel.style.removeProperty("max-height");
+    };
   }, [open]);
 
   function changeLanguage(next: Locale) {
@@ -149,24 +167,29 @@ function HeaderContent({ locale, pathname }: { locale: Locale; pathname: string 
             <Link prefetch={false} href={`/${locale}/search`} aria-label={t.nav.search}><Search size={20} /></Link>
             <Link prefetch={false} href={`/${locale}/cart`} className="relative" aria-label={t.nav.cart}><ShoppingBag size={20} />{lines.length > 0 && <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--lime)] px-1 text-[10px] font-bold text-black">{lines.length}</span>}</Link>
           </div>
-          <button ref={mobileTrigger} type="button" className="grid size-11 place-items-center lg:hidden" aria-controls="storefront-mobile-menu" aria-label={open ? copy.close : copy.open} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+          <details ref={attachMenu} suppressHydrationWarning className="group/mobile shrink-0 lg:hidden" onToggle={(event) => setOpen(event.currentTarget.open)}>
+            <summary ref={mobileTrigger} className="grid size-11 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden" aria-controls="storefront-mobile-menu" aria-label={open ? copy.close : copy.open} aria-expanded={open}>
+              <Menu className="group-open/mobile:hidden" />
+              <X className="hidden group-open/mobile:block" />
+            </summary>
+            <div ref={drawer} id="storefront-mobile-menu" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} className="absolute inset-x-0 top-full max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#090b0c] text-white">
+              <nav className="shell grid gap-1 py-4" aria-label={copy.mobile}>
+                {mainNavigation.map((item) => <Link prefetch={false} onClick={closeMobile} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" key={item.href} href={`/${locale}${item.href}`} aria-current={interior && pathname === `/${locale}${item.href}` ? "page" : undefined}>{t.nav[item.label]}</Link>)}
+                <div className="my-2 border-y border-white/10 py-2">
+                  <p className="px-3 py-2 text-xs font-black uppercase tracking-[.14em] text-white/75">{t.nav.more}</p>
+                  {moreLinks.map((item) => <Link prefetch={false} onClick={closeMobile} className="block rounded-xl px-3 py-3 font-bold hover:bg-white/10" key={item.href} href={`/${locale}${item.href}`} aria-current={interior && pathname === `/${locale}${item.href}` ? "page" : undefined}>{item.label}</Link>)}
+                </div>
+                <Link prefetch={false} onClick={closeMobile} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" href={`/${locale}/search`}>{t.nav.search}</Link>
+                <Link prefetch={false} onClick={closeMobile} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" href={`/${locale}/cart`}>{t.nav.cart} ({lines.length})</Link>
+                <Link prefetch={false} onClick={closeMobile} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" href={`/${locale}/account`}>{t.nav.account}</Link>
+                <div className="mt-2 flex gap-3 px-3">
+                  <select value={currency} onChange={(event) => setCurrency(event.target.value as typeof currency)} className="min-h-11 rounded-xl border border-white/15 bg-[#151719] px-3 font-bold text-white [&>option]:text-black" aria-label={copy.currency}>{currencies.map((code) => <option key={code}>{code}</option>)}</select>
+                  <select value={locale} onChange={(event) => changeLanguage(event.target.value as Locale)} className="min-h-11 rounded-xl border border-white/15 bg-[#151719] px-3 font-bold text-white [&>option]:text-black" aria-label={copy.language}>{locales.map((code) => <option key={code} value={code}>{localeMeta[code].nativeLabel}</option>)}</select>
+                </div>
+              </nav>
+            </div>
+          </details>
         </div>
-        {open && <div ref={drawer} id="storefront-mobile-menu" style={{paddingBottom:"env(safe-area-inset-bottom)"}} className="absolute inset-x-0 top-full max-h-[80dvh] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#090b0c] text-white lg:hidden">
-          <nav className="shell grid gap-1 py-4" aria-label={copy.mobile}>
-            {mainNavigation.map((item) => <Link prefetch={false} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" key={item.href} href={`/${locale}${item.href}`} aria-current={interior && pathname === `/${locale}${item.href}` ? "page" : undefined}>{t.nav[item.label]}</Link>)}
-            <div className="my-2 border-y border-white/10 py-2">
-              <p className="px-3 py-2 text-xs font-black uppercase tracking-[.14em] text-white/75">{t.nav.more}</p>
-              {moreLinks.map((item) => <Link prefetch={false} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 font-bold hover:bg-white/10" key={item.href} href={`/${locale}${item.href}`} aria-current={interior && pathname === `/${locale}${item.href}` ? "page" : undefined}>{item.label}</Link>)}
-            </div>
-            <Link prefetch={false} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" href={`/${locale}/search`}>{t.nav.search}</Link>
-            <Link prefetch={false} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" href={`/${locale}/cart`}>{t.nav.cart} ({lines.length})</Link>
-            <Link prefetch={false} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-bold hover:bg-white/10" href={`/${locale}/account`}>{t.nav.account}</Link>
-            <div className="mt-2 flex gap-3 px-3">
-              <select value={currency} onChange={(event) => setCurrency(event.target.value as typeof currency)} className="min-h-11 rounded-xl border border-white/15 bg-[#151719] px-3 font-bold text-white [&>option]:text-black" aria-label={copy.currency}>{currencies.map((code) => <option key={code}>{code}</option>)}</select>
-              <select value={locale} onChange={(event) => changeLanguage(event.target.value as Locale)} className="min-h-11 rounded-xl border border-white/15 bg-[#151719] px-3 font-bold text-white [&>option]:text-black" aria-label={copy.language}>{locales.map((code) => <option key={code} value={code}>{localeMeta[code].nativeLabel}</option>)}</select>
-            </div>
-          </nav>
-        </div>}
       </header>
     </>
   );
