@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "smart-glasses-optical-shop-display-sample",
+    "title": "Which smart glasses belong on the optician’s sample tray?",
+    "excerpt": "A customer tries on a brown frame, checks the side view in the mirror and asks whether the shop can fit their usual lenses. That last question changes the order.",
+    "seoTitle": "Which smart glasses belong on the optician’s sample tray?",
+    "seoDescription": "A customer tries on a brown frame, checks the side view in the mirror and asks whether the shop can fit their usual lenses. That last question changes the order.",
+    "authorName": "CoWin Glasses",
+    "publishedAt": new Date("2026-12-29T10:47:12+08:00"),
+    "updatedAt": new Date("2026-12-29T10:47:12+08:00"),
+    "id": "f2f849d6-21f7-5054-9fda-a627ed890823",
+    "type": "news",
+    "imageUrl": "/images/editorial/smart-glasses-optical-shop-display-sample.webp",
+    "imageAlt": "Black and brown smart eyewear on an optical shop tray beside a sample lens",
+    "contentLocale": "en",
+    "body": "A December 28 report from Nanchang Fabu, carried by iFeng, described an AR eyewear store in Nanchang where customers could try the glasses and arrange prescription lens fitting. Shoppers may expect the same service when they see a different kind of smart frame on your counter.\n\n## Start with what the shop can show\n\nFor a store testing demand for connected eyewear, we’d put the G06-L Smart Glasses in brown on the tray alongside a black sample if colour choice matters locally. The listing specifies Bluetooth 5.3 and an approximate frame weight of 30 g. Let the customer judge the fit around the temples.\n\nWrite down any prescription requests separately. Frame weight and Bluetooth compatibility tell your optician nothing about the lens shapes, materials or fitting method approved for that frame.\n\n## Before you order both colours\n\nIf the shop can only sell a frame with prescription lenses fitted, get the glazing instructions confirmed first. Leave the second colour off the opening order until the lab has reviewed the exact variant.\n\nUse the G06-L quote form and choose Resale. State the preferred colour, sample quantity and whether your optical lab needs fitting information before the order can go ahead.",
+    "seoKeywords": "optical shop sample, G06-L, smart glasses",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Compare frame colour and fit on the counter.",
+      "Check glazing instructions with the lab before placing a prescription order."
+    ],
+    "sources": [
+      {
+        "id": "0cb36c8a-e309-50ce-8431-3d3ce249ac9f",
+        "articleId": "f2f849d6-21f7-5054-9fda-a627ed890823",
+        "name": "Nanchang Fabu via iFeng",
+        "domain": "jx.ifeng.com",
+        "url": "https://jx.ifeng.com/c/8zBuNWAcSPs",
+        "title": "芯片、智能眼镜、机器人……行业大咖齐聚南昌 畅谈智能穿戴未来 · 28 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-28"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-29T10:47:12+08:00")
+      }
+    ]
+  },
+  {
     "slug": "smart-glasses-translation-demo-checklist",
     "title": "How to check a smart glasses translation demo before you buy samples",
     "excerpt": "A visitor asks to hear a phrase in another language. The salesperson plays a translated clip from a phone. What has the customer actually tested?",
