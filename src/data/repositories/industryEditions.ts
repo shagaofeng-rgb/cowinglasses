@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "gl12-8-smart-glasses-sample-frame-size",
+    "title": "Will a second smart glasses sample fit a different customer?",
+    "excerpt": "Two black frames can sit very differently on the same face. A shop ordering a second demo pair needs to know what changes across the bridge and temples.",
+    "seoTitle": "Will a second smart glasses sample fit a different customer?",
+    "seoDescription": "Two black frames can sit very differently on the same face. A shop ordering a second demo pair needs to know what changes across the bridge and temples.",
+    "authorName": "CoWin Glasses",
+    "publishedAt": new Date("2026-12-30T10:34:23+08:00"),
+    "updatedAt": new Date("2026-12-30T10:34:23+08:00"),
+    "id": "6286298e-ff70-59ca-bed8-5950f95fc46f",
+    "type": "news",
+    "imageUrl": "/images/editorial/gl12-8-smart-glasses-sample-frame-size.webp",
+    "imageAlt": "Black smart glasses next to a smaller conventional frame on an optical shop counter",
+    "contentLocale": "en",
+    "body": "IT Home reported on 10 December that Xiaomi introduced its AI Glasses Pro in two frame sizes. For an eyewear buyer, that makes a useful distinction when reading a supplier list. A new model number can mean a different feature set in much the same size.\n\n## What a lighter frame changes\n\nThe listing for the black GL12-8 Smart Glasses gives a frame weight of 35 g and Bluetooth 5.4. The GL1 page lists 43 g and Bluetooth 5.3. An 8 g difference is a reason to try the lighter frame with customers who find their current pair heavy.\n\nIf the current frame pinches behind the ears, weight tells you less. Compare the inside width and temple length with a frame that fits that customer well. Check the bridge separately.\n\n## Which pair earns a place on the counter?\n\nFor a shop that already displays a heavier frame, we’d ask for one black GL12-8 sample and the frame dimensions first. If the dimensions overlap and customers mainly want a wider fit, hold off on the extra unit.\n\nSelect Resale on the quote form and tell us which frame you stock, the fit issue you’re trying to solve and your sample quantity. Ask us to confirm the measurements on the version being quoted.",
+    "seoKeywords": "GL12-8 sample, smart glasses size, frame width",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Confirm the inside width before ordering a second frame.",
+      "A lighter frame can still fit too tightly."
+    ],
+    "sources": [
+      {
+        "id": "ac83e5c3-93b5-57e5-8ce3-8d6190a42ec6",
+        "articleId": "6286298e-ff70-59ca-bed8-5950f95fc46f",
+        "name": "IT Home",
+        "domain": "m.ithome.com",
+        "url": "https://m.ithome.com/html/1040115.htm",
+        "title": "小米 AI 眼镜 Pro 发布，支持 4K 全场景录制 · 10 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-10"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-30T10:34:23+08:00")
+      }
+    ]
+  },
+  {
     "slug": "smart-glasses-optical-shop-display-sample",
     "title": "Which smart glasses belong on the optician’s sample tray?",
     "excerpt": "A customer tries on a brown frame, checks the side view in the mirror and asks whether the shop can fit their usual lenses. That last question changes the order.",
