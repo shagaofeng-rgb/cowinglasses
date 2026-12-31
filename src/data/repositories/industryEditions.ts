@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "g200-audio-glasses-demo-privacy",
+    "title": "What can a shop promise about privacy on a G200 demo?",
+    "excerpt": "A cyclist wants music on solo rides and permission to wear the same glasses in a studio that restricts recording. How much can you confirm in the shop?",
+    "seoTitle": "What can a shop promise about privacy on a G200 demo?",
+    "seoDescription": "A cyclist wants music on solo rides and permission to wear the same glasses in a studio that restricts recording. How much can you confirm in the shop?",
+    "authorName": "CoWin Glasses",
+    "publishedAt": new Date("2026-12-31T09:19:38+08:00"),
+    "updatedAt": new Date("2026-12-31T09:19:38+08:00"),
+    "id": "cb83df4b-345f-54aa-809f-b4aed77e47ea",
+    "type": "news",
+    "imageUrl": "/images/editorial/g200-audio-glasses-demo-privacy.webp",
+    "imageAlt": "Blue mirror sports audio glasses beside a phone on a bicycle shop counter",
+    "contentLocale": "en",
+    "body": "In a December 21, 2026 WIRED story, Public Citizen’s Ilana Beller raised a concern about wearable devices that can pick up voices even without video. For an optical or cycling shop, that distinction matters when someone asks what a pair of glasses can capture.\n\n## What the sample can show\n\nOur blue mirror G200 Sport Audio Glasses use an open-ear design. The listing specifies Bluetooth 5.3 and five to six hours of playback. A customer can try the fit and hear how the speakers sound without putting an earbud in.\n\nThat listening test tells you nothing about microphone access, recording or storage. We’d keep those questions off the shelf card until the supplier has confirmed the exact hardware and any phone permissions involved.\n\n## When to hold the order\n\nSuppose a local club wants ten pairs for an indoor facility with a recording policy. Get the wording from the venue. A ban on cameras and a ban on devices capable of recording sound can lead to different buying decisions.\n\nFor one resale sample, choose Resale on the G200 quote form and describe what the club needs confirmed. Ask for the microphone and recording details in writing before committing to the rest.",
+    "seoKeywords": "G200 audio glasses, resale sample, microphone",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Confirm the exact configuration and phone permissions.",
+      "Playback figures do not describe recording features."
+    ],
+    "sources": [
+      {
+        "id": "d8f3e06d-69bc-5a8d-af99-9a601d25e06f",
+        "articleId": "cb83df4b-345f-54aa-809f-b4aed77e47ea",
+        "name": "WIRED",
+        "domain": "www.wired.com",
+        "url": "https://www.wired.com/story/expired-tired-wired-smartglasses-ethics/",
+        "title": "‘Pervert Glasses’ Are Just the Start of the Wearable Surveillance Nightmare · 21 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-21"),
+        "isPrimary": true,
+        "createdAt": new Date("2026-12-31T09:19:38+08:00")
+      }
+    ]
+  },
+  {
     "slug": "gl12-8-smart-glasses-sample-frame-size",
     "title": "Will a second smart glasses sample fit a different customer?",
     "excerpt": "Two black frames can sit very differently on the same face. A shop ordering a second demo pair needs to know what changes across the bridge and temples.",
