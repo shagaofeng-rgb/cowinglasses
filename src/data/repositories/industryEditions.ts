@@ -1,6 +1,42 @@
 import type { PublicArticle } from "./articles";
 export const industryEditions: PublicArticle[] = [
   {
+    "slug": "v03-t6-smart-glasses-playback-demo",
+    "title": "Can V03-T6 smart glasses cover a full shop demo day?",
+    "excerpt": "A store open for nine hours may play audio for only two. Track playback, idle time and charging breaks before ordering a second display pair.",
+    "seoTitle": "Can V03-T6 smart glasses cover a full shop demo day?",
+    "seoDescription": "A store open for nine hours may play audio for only two. Track playback, idle time and charging breaks before ordering a second display pair.",
+    "authorName": "CoWin Glasses",
+    "publishedAt": new Date("2027-01-02T10:02:40+08:00"),
+    "updatedAt": new Date("2027-01-02T10:02:40+08:00"),
+    "id": "aa0e044a-7347-5fc7-917d-6f8392caea2c",
+    "type": "news",
+    "imageUrl": "/images/editorial/v03-t6-smart-glasses-playback-demo.webp",
+    "imageAlt": "Two pairs of smart glasses with dark and lightly tinted lenses beside a charging cable",
+    "contentLocale": "en",
+    "body": "IT Home reported on December 10, 2026, that new glasses developed with Google and Samsung had gone on sale in the US and South Korea. The report quoted up to nine hours per charge. When a shopper asks about that number, first check what the maker timed.\n\n## What our seven hours covers\n\nWe list about seven hours of playback for V03-T6 Smart Glasses and a charge time of about 60 minutes. Playback is a specific activity. We wouldn’t quote it as seven hours of calls or any particular mix of phone features.\n\nTake a Saturday with twelve ten-minute listening sessions. That adds up to two hours of audio. The glasses may stay connected for much longer, so note the battery level at opening, after the lunchtime rush and at closing.\n\n## One display pair or two?\n\nIf the sample lasts through the rush, the next useful display item might be the other lens option. If the pair has to charge while customers wait, a second working pair could be more useful. Run the test with the phone and volume you use in store.\n\nChoose Resale on the quote form. The link opens with Sunglasses selected. Mention the Blue-light option if you’d like to compare it, along with your market, sample quantity and likely first order.",
+    "seoKeywords": "V03-T6 smart glasses, playback, display sample",
+    "editorialDisclaimer": "AI-generated illustration of a typical setting. The image does not depict the reported event or a specific product.",
+    "keyTakeaways": [
+      "Count listening minutes and idle time separately.",
+      "Check battery level through a full shop day."
+    ],
+    "sources": [
+      {
+        "id": "dcd0ac77-c186-5059-84bb-a3e8e7832080",
+        "articleId": "aa0e044a-7347-5fc7-917d-6f8392caea2c",
+        "name": "IT Home",
+        "domain": "www.ithome.com",
+        "url": "https://www.ithome.com/1/040/182.htm",
+        "title": "谷歌、三星合作智能眼镜登陆美韩市场：支持 Gemini，售 395 美元起 - IT之家 · 10 December 2026",
+        "author": null,
+        "publishedAt": new Date("2026-12-10"),
+        "isPrimary": true,
+        "createdAt": new Date("2027-01-02T10:02:40+08:00")
+      }
+    ]
+  },
+  {
     "slug": "g200-audio-glasses-demo-privacy",
     "title": "What can a shop promise about privacy on a G200 demo?",
     "excerpt": "A cyclist wants music on solo rides and permission to wear the same glasses in a studio that restricts recording. How much can you confirm in the shop?",
